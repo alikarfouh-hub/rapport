@@ -1,0 +1,428 @@
+\chapter{Contexte général}
+\section*{Introduction}
+Dans ce chapitre, nous présentons le contexte général du projet à travers une description de l’organisme d’accueil et de son domaine d’activité. Nous exposons ensuite la problématique étudiée ainsi qu’une analyse critique de l’existant afin d’identifier les limites des solutions actuelles. Par la suite, nous détaillons le cahier des charges du projet en définissant ses objectifs et ses exigences. Enfin, nous présentons l’architecture globale de la solution proposée, la méthodologie adoptée pour sa réalisation ainsi que la planification des différentes phases du projet à l’aide d’un diagramme de Gantt
+\section{Organisme d'accueil}
+La société SIGA (Système Informatique et Gestion Automatisée) est une société tunisienne spécialisée dans le développement de logiciels et des systèmes d'information. Fondée en 1996, l'entreprise intervient dans la conception, le développement et l'intégration de solutions informatiques destinées aux entreprises et aux organismes publics.
+L'entreprise est située aux Berges du Lac à Tunis et dispose d'une équipe composée d'ingénieurs et de consultants expérimentés dans le domaine des technologies de l'information et de la gestion automatisée.
+SIGA propose plusieurs services dans le domaine informatique, notamment :
+\begin{itemize}
+    \item[$\bullet$] Analyse et conception des systèmes d'information
+    \item[$\bullet$] Développement des applications et logiciels
+    \item[$\bullet$] Intégration des solutions informatiques
+    \item[$\bullet$] Gestion et suivi des projets
+    \item[$\bullet$] Optimisation des bases de données
+    \item[$\bullet$] Maintenance et formation des utilisateurs
+\end{itemize}
+
+La société intervient dans plusieurs secteurs tels que :
+\begin{itemize}
+    \item[$\bullet$] Les banques
+    \item[$\bullet$] Les assurances
+    \item[$\bullet$] Les télécommunications
+    \item[$\bullet$] Les administrations publiques
+\end{itemize}
+Grâce à son expérience et à sa stratégie de développement, SIGA a étendu ses activités à plusieurs pays africains et arabes comme le Mali, la Côte d’Ivoire, la Mauritanie, le Tchad, l’Arabie Saoudite et les Émirats Arabes Unis.
+L’entreprise possède également plusieurs références importantes en Tunisie, notamment avec :
+\begin{itemize}
+    \item[$\bullet$] Tunisie Télécom
+    \item[$\bullet$] La Poste Tunisienne
+    \item[$\bullet$] SNCFT
+    \item[$\bullet$] CNSS
+    \item[$\bullet$] SONEDE
+    \item[$\bullet$] STEG
+\end{itemize}
+SIGA se distingue par son expertise dans le développement des systèmes d’information modernes et son engagement à fournir des solutions innovantes adaptées aux besoins de ses clients. L’entreprise met également l’accent sur la qualité des services, l’accompagnement des clients et l’innovation technologique.
+
+\section{Problématique}
+La gestion des ressources humaines englobe des processus essentiels tels que le recrutement et la gestion des informations des employés. Dans de nombreuses entreprises, ces processus reposent encore sur des approches manuelles, engendrant plusieurs limites opérationnelles.
+
+D'une part, l'analyse manuelle des CV(Curriculum Vitae) et la sélection des profils constituent des tâches longues et répétitives, susceptibles de ralentir le processus d'embauche, d'introduire des erreurs et une certaine subjectivité dans l'évaluation des candidats.
+
+D'autre part, les données des collaborateurs (congés, demandes administratives, historiques professionnels) sont souvent dispersées entre plusieurs systèmes, limitant l'autonomie des employés et surchargeant les équipes RH(Ressources Humaines).
+
+Ces pratiques engendrent plusieurs problématiques :
+\begin{itemize}
+    \item lenteur dans le traitement des candidatures et demandes RH ;
+    \item accès difficile et non centralisé aux informations des employés ;
+    \item charge administrative élevée et délais de réponse importants ;
+    \item risque d'erreurs et manque de traçabilité des processus ;
+    \item autonomie limitée des employés.
+\end{itemize}
+
+Face à ces limites, il devient nécessaire de proposer une solution intelligente permettant d’automatiser certaines tâches à forte valeur ajoutée tout en facilitant l’accès aux informations RH de manière centralisée, rapide et sécurisée.\\
+Afin de répondre à cette problématique, il est nécessaire d’étudier les solutions existantes dans le domaine de la gestion des ressources humaines ainsi que leurs limites. La section suivante est donc consacrée à l’étude et à la critique de l’existant.
+\section{Étude et critique de l'existant}
+
+Avant d'entamer la conception du système proposé, il est indispensable d'analyser les solutions 
+existantes en gestion des ressources humaines afin d'identifier leurs fonctionnalités et leurs 
+limites, et de justifier ainsi la nécessité d'une solution plus adaptée.
+
+\subsection{Étude de l'existant}
+
+Les solutions actuelles en HR Tech se répartissent en quatre catégories principales. Les HRIS(Human Resources Information System) 
+tels que SAP(Systèmes, Applications et Produits) SuccessFactors \cite{sap_successfactors} et Workday \cite{workday_hcm} centralisent les données employés et automatisent les tâches 
+administratives, mais offrent peu d'interactions intelligentes.
+
+Les plateformes ATS(Applicant Tracking System) telles que LinkedIn Recruiter \cite{linkedin_recruiter} et Workable \cite{workable_ats} facilitent la gestion du recrutement via le tri et le suivi des candidatures, 
+tout en restant limitées à des filtres basés sur des mots-clés.
+
+Les solutions IA(Intelligence Artificielle) RH comme HireVue \cite{hirevue} et Eightfold AI \cite{eightfold_ai} introduisent un matching intelligent et un scoring prédictif, mais demeurent 
+coûteuses et focalisées sur le seul recrutement.
+
+Enfin, les chatbots RH tels que Microsoft Viva \cite{microsoft_viva} automatisent les requêtes simples sans pouvoir exécuter des actions complexes.
+
+\begin{table}[h]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|p{2.9cm}|p{2.7cm}|p{2.0cm}|p{3.0cm}|p{1.7cm}|}
+\hline
+\textbf{Solutions} & \textbf{Recrutement IA} & \textbf{Gestion employés} & 
+\textbf{Interface conversationnelle} & \textbf{Flexibilité} \\
+\hline
+HRIS (Workday,SAP) & Partielle & Oui & Non & Faible \\
+\hline
+ATS (LinkedIn ,Workable) & Moyenne & Non & Non & Faible \\
+\hline
+IA RH (HireVue,Eightfold AI) & Avancée & Non & Non & Faible \\
+\hline
+Chatbots RH (Microsoft Viva) & Faible & Partielle & Oui (limitée) & Faible \\
+\hline
+\textbf{Solution proposée} & \textbf{Avancée LLM } & \textbf{Complète} & 
+\textbf{Oui (intelligente)} & \textbf{Élevée} \\
+\hline
+\end{tabular}
+\caption{Comparaison des solutions existantes}
+\end{table}
+
+\subsection{Critique de l'existant}
+
+L'analyse des solutions existantes révèle des lacunes communes qui justifient le développement 
+d'une solution sur mesure. Aucune d'entre elles ne parvient à combiner recrutement intelligent 
+et gestion RH au sein d'une interface conversationnelle unifiée. On note notamment l'absence 
+de véritables interactions basées sur des LLM(Large Language Model) \cite{vaswani2017attention, xi2023agentsurvey}, une faible intégration entre les modules de 
+recrutement et de gestion des employés, ainsi qu'un manque de flexibilité dans la personnalisation 
+des workflows.
+
+À cela s'ajoutent des coûts élevés et une adaptabilité limitée aux besoins spécifiques des organisations. Les plateformes actuelles reposent principalement sur des architectures fermées, limitant leur intégration dans des systèmes modulaires modernes basés sur l'orchestration et les agents intelligents \cite{xi2023agentsurvey}.
+
+Ces constats justifient la mise en place d'une solution intelligente reposant sur les modèles 
+de langage (LLM), les architectures d'agents IA et des mécanismes d'orchestration de workflows, 
+capable de répondre de manière unifiée aux besoins de recrutement et de gestion des ressources humaines.
+\section{Cahier des charges}
+
+Sur la base des limites identifiées dans l'étude de l'existant, les objectifs du système 
+à concevoir ont été définis. La solution doit permettre d'automatiser le processus de 
+recrutement grâce à l'intelligence artificielle, tout en offrant aux collaborateurs un 
+accès autonome et centralisé à leurs informations RH via une interface conversationnelle 
+basée sur des modèles de langage (LLM).
+
+Les grandes fonctionnalités attendues sont les suivantes :
+\begin{itemize}
+    \item extraction et analyse intelligente des CV pour accélérer la sélection des candidats ;
+    \item Correspondance automatisée entre les profils des candidats et les offres d'emploi ;
+    \item Centralisation des données RH et gestion des informations des employés ;
+    \item interface conversationnelle permettant aux collaborateurs d'accéder à leurs 
+    informations et de soumettre des demandes RH de manière autonome.
+\end{itemize}
+
+La solution doit reposer sur une architecture modulaire basée sur des agents IA, intégrer 
+des modèles de langage performants et proposer une interface unifiée accessible aux deux profils d'utilisateurs : les responsables RH et les employés.
+\section{Architecture globale de la solution}
+
+La solution proposée repose sur une architecture orientée services, organisée en quatre 
+couches distinctes et complémentaires. Cette structure garantit la modularité et 
+l'extensibilité de la plateforme.
+
+\begin{itemize}
+    \item \textbf{Couche Présentation :} constitue le point d'interaction entre les 
+    utilisateurs et le système. Elle fournit deux interfaces adaptées aux profils 
+    d'utilisateurs : un espace de gestion destiné au responsable RH et une interface 
+    conversationnelle destinée aux collaborateurs.
+
+    \item \textbf{Couche Orchestration :} assure la coordination des différents 
+    traitements de la plateforme. Elle reçoit les requêtes du frontend, enchaîne 
+    les étapes des workflows et communique avec les services métier et les 
+    services d'intelligence artificielle.
+
+    \item \textbf{Couche Services :} regroupe l'ensemble des services métier de l'application, notamment la gestion des candidatures, la correspondance profils/offres, la gestion des employés et des comptes utilisateurs, ainsi qu'un agent conversationnel capable d'interagir avec ces services de manière dynamique et sécurisée.
+
+    \item \textbf{Couche Données :} assure le stockage et la gestion des informations du système au sein d'une base de données relationnelle.
+\end{itemize}
+\\
+La figure~\ref{fig:architecture_globale} illustre l'organisation de ces quatre couches ainsi que leurs interactions.
+\\
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+    node distance=1.2cm,
+    layer/.style={
+        draw, rounded corners=6pt, minimum width=13cm, minimum height=1.1cm,
+        font=\small\bfseries, text centered
+    },
+    comp/.style={
+        draw, rounded corners=4pt, fill=white, minimum width=3.5cm,
+        minimum height=0.85cm, font=\footnotesize, text centered,
+        drop shadow
+    },
+    ext/.style={
+        draw, dashed, rounded corners=4pt, fill=gray!10,
+        minimum width=3.5cm, minimum height=0.85cm,
+        font=\footnotesize, text centered
+    },
+    arrow/.style={->, thick, >=stealth}
+]
+%% Couche 1 — Présentation
+\node[layer, fill=blue!15] (pres_bg) at (0, 0) {};
+\node[font=\footnotesize\bfseries, text=blue!60!black] at (-5.8, 0) {Présentation};
+\node[comp, fill=blue!10] (dashboard) at (-2.5, 0) {Interface de gestion\\RH};
+\node[comp, fill=blue!10] (chat) at (2.5, 0) {Interface conversationnelle};
+
+%% Couche 2 — Orchestration
+\node[layer, fill=orange!15] (orch_bg) at (0, -2.0) {};
+\node[font=\footnotesize\bfseries, text=orange!70!black] at (-5.8, -2.0) {Orchestration};
+\node[comp, fill=orange!10, minimum width=5cm] (orchestrateur) at (0, -2.0) {
+    Moteur d'orchestration\\des workflows
+};
+
+%% Couche 3 — Services
+\node[layer, fill=green!15] (svc_bg) at (0, -4.0) {};
+\node[font=\footnotesize\bfseries, text=green!60!black] at (-5.8, -4.0) {Services};
+\node[comp, fill=green!10] (api) at (-2.5, -4.0) {Services métier};
+\node[comp, fill=green!10] (agent) at (2.5, -4.0) {Agent conversationnel};
+
+%% Couche 4 — Données
+\node[layer, fill=purple!15] (data_bg) at (0, -6.0) {};
+\node[font=\footnotesize\bfseries, text=purple!60!black] at (-5.8, -6.0) {Données};
+\node[comp, fill=purple!10] (db) at (0, -6.0) {Base de données};
+
+%% Services Externes
+\node[ext] (ia) at (7.5, -2.0) {Services\\d'intelligence artificielle};
+\node[font=\footnotesize\itshape, text=gray] at (7.5, -0.8) {Services externes};
+
+%% Flèches internes
+\draw[arrow, blue!60]   (dashboard.south) -- (orchestrateur.north -| dashboard.south);
+\draw[arrow, blue!60]   (chat.south)      -- (orchestrateur.north -| chat.south);
+\draw[arrow, orange!70] (orchestrateur.south) -- (api.north);
+\draw[arrow, orange!70] (orchestrateur.south) -- (agent.north);
+\draw[arrow, green!60]  (api.south)   -- (db.north -| api.south);
+\draw[arrow, green!60]  (agent.south) -- (db.north -| agent.south);
+
+%% Flèche vers Services externes
+\draw[arrow, dashed, gray] (orchestrateur.east) -- (ia.west);
+
+\end{tikzpicture}
+\caption{Architecture globale du système}
+\label{fig:architecture_globale}
+\end{figure}
+\newpage
+L'ensemble de ces couches communique de manière structurée et fait appel à des services 
+externes d'intelligence artificielle pour enrichir les fonctionnalités du système, 
+notamment en matière d'analyse documentaire et d'interaction conversationnelle.
+Afin de mener à bien la réalisation de ce système, le choix d'une méthodologie de 
+développement adaptée s'impose. La section suivante présente et justifie la méthodologie 
+retenue pour conduire ce projet.
+\section{Méthodologie adoptée}
+Afin de mener à bien la réalisation de ce projet, il est essentiel de s'appuyer 
+sur une démarche structurée et adaptée à sa nature. Cette section présente la 
+méthodologie retenue, justifie ce choix et décrit son application tout au long 
+du développement.
+\subsection{Présentation de la méthodologie}
+
+La méthodologie retenue pour conduire ce projet est \textbf{CRISP-DM} 
+(\textit{Cross-Industry Standard Process for Data Mining}), un processus standard 
+reconnu internationalement pour la conduite de projets à forte composante analytique 
+et intelligence artificielle. Elle se structure en \textbf{six phases itératives et 
+cycliques}, ce qui la distingue fondamentalement des approches séquentielles 
+traditionnelles et la rend particulièrement adaptée aux projets intégrant des 
+composants d'intelligence artificielle.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    phase/.style={
+        circle, draw, thick,
+        minimum size=2.2cm,
+        align=center,
+        font=\small\bfseries
+    },
+    arrow/.style={->, thick, >=stealth}
+]
+\node[phase, fill=blue!15]   (p1) at (0,4)      {Compréhension\\métier};
+\node[phase, fill=green!15]  (p2) at (3.5,2.5)  {Compréhension\\des données};
+\node[phase, fill=yellow!25] (p3) at (3.5,-0.5) {Préparation\\des données};
+\node[phase, fill=orange!20] (p4) at (0,-2)     {Modélisation};
+\node[phase, fill=red!15]    (p5) at (-3.5,-0.5){Évaluation};
+\node[phase, fill=gray!15]   (p6) at (-3.5,2.5) {Déploiement};
+
+\draw[arrow] (p1) -- (p2);
+\draw[arrow] (p2) -- (p3);
+\draw[arrow] (p3) -- (p4);
+\draw[arrow] (p4) -- (p5);
+\draw[arrow] (p5) -- (p6);
+\draw[arrow] (p6) -- (p1);
+
+\node[align=center, font=\small\itshape] at (0,1) {Processus\\itératif};
+\end{tikzpicture}
+\caption{Cycle itératif de la méthodologie CRISP-DM}
+\label{fig:crispdm}
+\end{figure}
+
+\subsection{Justification du choix}
+
+Le choix de CRISP-DM repose sur la nature hybride du projet, qui combine un 
+développement logiciel classique et des composants d'intelligence artificielle. 
+Contrairement à une approche \textbf{Waterfall}, dont le déroulement strictement 
+linéaire suppose des exigences figées dès le départ, CRISP-DM permet d'intégrer 
+des ajustements progressifs à chaque phase, ce qui est indispensable lorsque le 
+comportement des composants intelligents ne peut être entièrement prédit en amont.
+De plus, la nature expérimentale du projet a nécessité l'évaluation et la comparaison 
+de plusieurs modèles d'intelligence artificielle au cours du développement, afin de 
+retenir la solution offrant les meilleures performances pour les besoins identifiés. 
+Cette démarche d'expérimentation et de sélection progressive n'aurait pas pu être 
+menée dans le cadre d'une approche séquentielle, et confirme ainsi la pertinence 
+d'une méthodologie itérative telle que CRISP-DM.
+
+\begin{table}[H]
+\centering
+\caption{Comparaison CRISP-DM vs Waterfall}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Critère} & \textbf{CRISP-DM} & \textbf{Waterfall} \\
+\hline
+Exigences évolutives       & Flexible   & Rigide              \\
+\hline
+Adaptation aux composants IA & Adaptée  & Inadaptée           \\
+\hline
+Évaluation itérative       & Prévue     & Uniquement en fin   \\
+\hline
+Intégration des retours    & Continue   & Très tardive        \\
+\hline
+Risque face aux imprévus   & Faible     & Élevé               \\
+\hline
+Données non structurées    & Adapté     & Non adapté          \\
+\hline
+\end{tabular}
+\label{tab:methodo}
+\end{table}
+
+\subsection{Application des phases au projet}
+
+Les six phases de CRISP-DM ont été appliquées comme suit dans le cadre de ce projet :
+
+\begin{enumerate}
+    \item \textbf{Compréhension métier :} analyse des processus RH existants et 
+    identification des tâches à automatiser, notamment le traitement des candidatures 
+    et la mise en correspondance des profils avec les offres d'emploi.
+
+    \item \textbf{Compréhension des données :} étude des sources de données 
+    disponibles, telles que les documents de candidature et les offres d'emploi, 
+    ainsi qu'identification des problèmes liés à la variabilité des formats.
+
+    \item \textbf{Préparation des données :} mise en place d'un pipeline de 
+    traitement permettant l'extraction, le nettoyage et la structuration des 
+    informations issues des documents.
+
+    \item \textbf{Modélisation :} conception des composants intelligents du système, 
+    avec un affinage itératif de leur comportement selon les résultats obtenus.
+
+    \item \textbf{Évaluation :} validation des résultats produits par les composants 
+    intelligents et vérification de leur cohérence par rapport aux besoins métier 
+    identifiés.
+
+    \item \textbf{Déploiement :} intégration de l'ensemble des composants dans 
+    l'architecture finale et mise à disposition de la plateforme aux utilisateurs.
+\end{enumerate}
+
+Cette approche méthodologique structure l'ensemble de la démarche de développement 
+et constitue le cadre de référence sur lequel repose la suite de ce projet. La 
+section suivante présente le planning prévisionnel établi pour la conduite de 
+ce travail.
+
+\section{Diagramme de Gantt}
+
+Le planning prévisionnel du projet a été structuré en quatre phases principales, 
+reflétant les étapes de la méthodologie CRISP-DM adoptée. Chaque phase regroupe 
+un ensemble de tâches planifiées sur une durée totale de seize semaines.
+
+\begin{figure}[H]
+\centering
+\begin{ganttchart}[
+    hgrid,
+    vgrid,
+    x unit=0.65cm,          % ← modifié : de 0.95cm à 0.65cm
+    y unit title=0.7cm,
+    y unit chart=0.6cm,
+    title height=1,
+    bar height=0.5,
+    group right shift=0,
+    group top shift=0.7,
+    group height=0.3,
+    bar/.append style={fill=orange!60},
+    group/.append style={fill=gray!30, draw=black},
+    title label font=\footnotesize,
+    bar label font=\footnotesize,
+    group label font=\footnotesize\bfseries,
+    milestone label font=\footnotesize
+]{1}{16}
+
+\gantttitle{Semaines}{16} \\
+\gantttitlelist{1,...,16}{1} \\
+
+%% Phase 1
+\ganttgroup{Phase 1 — Compréhension et Conception}{1}{3} \\
+\ganttbar[bar/.append style={fill=orange!50}]
+    {Étude de l'existant et spécification}{1}{2} \\
+\ganttbar[bar/.append style={fill=orange!50}]
+    {Conception de l'architecture}{2}{3} \\
+
+%% Phase 2
+\ganttgroup{Phase 2 — Préparation et Modélisation}{4}{9} \\
+\ganttbar[bar/.append style={fill=blue!40}]
+    {Modélisation et structuration des données}{4}{6} \\
+\ganttbar[bar/.append style={fill=blue!40}]
+    {Développement des services métier}{5}{7} \\
+\ganttbar[bar/.append style={fill=blue!40}]
+    {Intégration des composants de communication}{7}{9} \\
+
+%% Phase 3
+\ganttgroup{Phase 3 — Intégration des composants IA}{9}{12} \\
+\ganttbar[bar/.append style={fill=green!50}]
+    {Configuration des workflows}{9}{11} \\
+\ganttbar[bar/.append style={fill=green!50}]
+    {Intégration et évaluation des modèles IA}{10}{12} \\
+
+%% Phase 4
+\ganttgroup{Phase 4 — Déploiement et Validation}{13}{16} \\
+\ganttbar[bar/.append style={fill=violet!40}]
+    {Développement de l'interface utilisateur}{13}{15} \\
+\ganttbar[bar/.append style={fill=violet!40}]
+    {Tests, validation et déploiement}{14}{16} \\
+
+\end{ganttchart}
+\caption{Planning prévisionnel du projet}
+\label{fig:gantt}
+\end{figure}
+Cette organisation a permis de structurer efficacement les activités, d'assurer un suivi rigoureux de l'avancement des travaux et de respecter les objectifs fixés dans le cahier des charges
+
+\section*{Conclusion}
+
+Ce chapitre a permis de poser les fondements du projet en présentant le contexte 
+général dans lequel il s'inscrit. Après avoir décrit l'organisme d'accueil et ses 
+domaines d'intervention, la problématique liée à la gestion manuelle des ressources 
+humaines a été exposée, mettant en évidence les limites opérationnelles auxquelles 
+font face les entreprises. L'analyse critique des solutions existantes a confirmé 
+l'absence d'une approche unifiée combinant recrutement intelligent et gestion RH 
+au sein d'une interface conversationnelle adaptée.
+
+Sur cette base, le cahier des charges a défini les objectifs et les grandes 
+fonctionnalités attendues de la solution, dont l'architecture globale a ensuite 
+été présentée sous forme de quatre couches complémentaires. La méthodologie 
+CRISP-DM a été retenue pour conduire ce projet de manière itérative et adaptative, 
+en cohérence avec la nature expérimentale des composants d'intelligence artificielle 
+intégrés. Enfin, le planning prévisionnel a structuré les différentes phases de 
+réalisation sur une durée de seize semaines.
+
+Le chapitre suivant sera consacré à l'état de l'art, à travers une revue des 
+travaux et des technologies existants dans les domaines clés du projet, afin de 
+justifier les choix techniques adoptés pour la conception de la solution.

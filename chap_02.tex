@@ -1,0 +1,278 @@
+\chapter{État de l'art}
+\section*{Introduction}
+Avant d'entamer la conception et la réalisation de notre système, il est 
+indispensable de dresser un panorama des technologies et des approches existantes 
+dans les domaines couverts par le projet. Ce chapitre constitue une étude 
+comparative structurée autour de cinq axes fondamentaux : l'orchestration de 
+workflows, le traitement du langage naturel, l'extraction d'information à partir 
+de documents, les architectures multi-agents, et enfin les mécanismes de sécurité. 
+Pour chacun de ces axes, nous présentons les solutions disponibles, nous les 
+comparons selon des critères adaptés aux exigences de notre système, puis nous 
+justifions le choix technologique retenu.
+%------------------------------------------------------------
+\section{Orchestration de workflows et automatisation des processus}
+L'orchestration de workflows désigne la capacité d'un système à coordonner 
+automatiquement une séquence de tâches impliquant plusieurs composants logiciels. 
+Dans le cadre de ce projet, cette brique est centrale puisqu'elle assure la 
+coordination entre l'interface utilisateur, les composants d'intelligence 
+artificielle et les services métier.
+\subsection{Solutions existantes}
+Plusieurs approches existent dans ce domaine :
+\begin{itemize}
+    \item \textbf{Apache Airflow \cite{airflow} :} outil open-source orienté 
+    traitement de données batch, reposant sur des graphes de tâches séquentielles 
+    (DAGs). Il est largement adopté dans les pipelines de données mais reste peu 
+    adapté aux workflows événementiels et aux interactions en temps réel.
+    \item \textbf{Zapier / Make :} plateformes no-code d'automatisation de tâches 
+    entre applications. Elles offrent une grande simplicité d'utilisation mais 
+    manquent de flexibilité pour des workflows complexes nécessitant l'intégration 
+    de composants d'intelligence artificielle personnalisés.
+    \item \textbf{n8n \cite{n8n} :} outil open-source d'orchestration de workflows 
+    combinant une interface visuelle et la possibilité d'intégrer des appels vers 
+    des services externes, des webhooks et des modèles d'intelligence artificielle. 
+    Il offre une flexibilité élevée et une personnalisation avancée des processus 
+    métier.
+\end{itemize}
+\subsection{Étude comparative}
+Les solutions d'orchestration de workflows se distinguent par leur flexibilité, leur capacité d'intégration avec les services d'intelligence artificielle, leur prise en charge des traitements en temps réel et leur modèle de distribution. Le tableau \ref{tab:comparaison_workflow} présente une synthèse des principales solutions étudiées.
+\begin{table}[H]
+\centering
+\caption{Comparaison des outils d'orchestration de workflows}
+\label{tab:comparaison_workflow}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Outil} & \textbf{Flexibilité} & \textbf{Intégration IA} & 
+\textbf{Temps réel} & \textbf{Open-source} \\
+\hline
+Apache Airflow & Moyenne & Limitée   & Non & Oui \\
+\hline
+Zapier / Make  & Faible  & Partielle & Oui & Non \\
+\hline
+n8n            & Élevée  & Native    & Oui & Oui \\
+\hline
+\end{tabular}
+\end{table}
+\subsection{Solution retenue}
+Au regard de cette comparaison, \textbf{n8n} a été retenu comme moteur d'orchestration. 
+Sa nature open-source, sa capacité à intégrer nativement des appels vers des 
+modèles de langage, sa prise en charge des déclencheurs événementiels et sa 
+flexibilité dans la conception de workflows complexes en font la solution la 
+mieux adaptée aux exigences du projet.
+%------------------------------------------------------------
+\section{Intelligence artificielle et traitement du langage naturel}
+Le traitement du langage naturel (NLP) désigne l'ensemble des techniques permettant 
+à un système informatique de comprendre, d'analyser et de générer du texte en 
+langage humain. Dans le cadre de ce projet, cette composante est fondamentale 
+puisqu'elle sous-tend aussi bien l'analyse des candidatures que l'interaction 
+conversationnelle avec les collaborateurs.
+\subsection{Solutions existantes}
+Les approches disponibles dans ce domaine peuvent être regroupées en trois catégories :
+\begin{itemize}
+    \item \textbf{Modèles NLP classiques (spaCy, NLTK) \cite{spacy, nltk} :} bibliothèques 
+    spécialisées dans les tâches d'extraction d'entités, de classification de texte 
+    et d'analyse syntaxique. Elles sont performantes pour des tâches bien définies 
+    mais nécessitent un entraînement spécifique et restent limitées face à des 
+    requêtes complexes en langage naturel.
+    \item \textbf{Modèles de langage de grande taille (LLM) — GPT, Gemini \cite{openai_gpt4, google_gemini} :} 
+    modèles pré-entraînés sur de vastes corpus capables de comprendre le contexte, 
+    de générer des réponses cohérentes et d'exécuter des raisonnements complexes. 
+    Ils offrent des performances élevées mais sont accessibles uniquement via des 
+    API propriétaires à coût variable.
+    \item \textbf{Mistral AI \cite{jiang2023mistral} :} famille de modèles de langage open-weight 
+    développée par Mistral AI, offrant des performances comparables aux modèles 
+    propriétaires pour un coût d'utilisation réduit. Elle propose notamment des 
+    modèles spécialisés dans la compréhension de documents et la génération de 
+    réponses contextuelles.
+\end{itemize}
+\subsection{Étude comparative}
+Les approches de traitement du langage naturel se distinguent principalement par leurs capacités de compréhension, de génération de contenu, leur coût d'utilisation et leur flexibilité d'intégration. Le tableau \ref{tab:comparaison_nlp} présente une comparaison synthétique des solutions étudiées.
+\begin{table}[H]
+\centering
+\caption{Comparaison des approches de traitement du langage naturel}
+\label{tab:comparaison_nlp}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Approche} & \textbf{Compréhension} & \textbf{Génération} & 
+\textbf{Coût} & \textbf{Flexibilité} \\
+\hline
+NLP classique (spaCy) & Limitée   & Non      & Faible & Moyenne \\
+\hline
+GPT / Gemini          & Avancée   & Avancée  & Élevé  & Faible  \\
+\hline
+Mistral AI            & Avancée   & Avancée  & Faible & Élevée  \\
+\hline
+\end{tabular}
+\end{table}
+\subsection{Solution retenue}
+Les modèles \textbf{Mistral AI} ont été retenus pour ce projet. Leur accessibilité via 
+une interface de programmation standardisée, leurs performances élevées en 
+compréhension contextuelle et en génération de texte, ainsi que leur rapport 
+qualité-coût favorable en font la solution la plus adaptée aux besoins 
+d'analyse documentaire et d'interaction conversationnelle du système.
+\\
+
+%------------------------------------------------------------
+\section{Extraction d'information et parsing de documents}
+L'extraction d'information désigne le processus permettant d'identifier et de 
+structurer automatiquement des données pertinentes à partir de documents non structurés. Dans ce projet,cette étape est essentielle pour traiter les candidatures reçues au format PDF et en extraire les informations exploitables par le système.
+\subsection{Solutions existantes}
+Plusieurs approches techniques existent pour répondre à ce besoin :
+\begin{itemize}
+    \item \textbf{Bibliothèques d'extraction classiques (PDFBox, iText, PyMuPDF) \cite{pdfbox, itext, pymupdf} :} 
+    outils permettant d'extraire le contenu textuel brut de documents PDF. Ils 
+    sont efficaces pour les documents numériques bien structurés, mais échouent 
+    face aux documents numérisés ou aux mises en page complexes.
+    \item \textbf{Moteurs OCR traditionnels (Tesseract) \cite{tesseract} :} 
+    technologie de reconnaissance optique de caractères permettant d'extraire 
+    du texte à partir d'images ou de documents numérisés. Bien qu'open-source 
+    et largement utilisée, cette approche génère fréquemment des erreurs sur 
+    des documents à mise en page complexe.
+    \item \textbf{OCR basé sur l'intelligence artificielle} : 
+    Une approche récente repose sur des modèles d'intelligence artificielle capables d'interpréter directement l’image d’un document, sans passer par les étapes classiques de l’OCR. Ces modèles exploitent à la fois la mise en page visuelle et le contenu textuel pour identifier automatiquement les titres, tableaux et sections. \textbf{Mistral OCR} illustre bien cette approche orientée vers un usage industriel.
+    Cette méthode combine la reconnaissance visuelle des caractères et l'analyse de la structure du document, tout en préservant les éléments comme les titres, sections et tableaux afin de faciliter l'extraction d'informations.
+    Mistral OCR génère un résultat structuré (Markdown ou HTML), conserve les tableaux et peut être couplé à Mistral Large pour l'extraction des informations pertinentes.
+\end{itemize}
+\subsection{Étude comparative}
+Les différentes approches d'extraction de documents se distinguent par leur capacité à traiter les documents numérisés, à préserver la structure du contenu et à garantir une extraction fiable des informations. Le tableau \ref{tab:comparaison_extraction} présente une synthèse des solutions étudiées.
+\begin{table}[htbp]      % environnement table avec positionnement
+\centering               % centrage horizontal
+\caption{Comparaison des approches d'extraction de documents}
+\label{tab:comparaison_extraction}
+\begin{tabular}{|l|p{2.5cm}|p{2.9cm}|p{2.5cm}|}   % dernière colonne avec largeur fixe
+\hline
+\textbf{Approche} & \textbf{Documents scannés} & \textbf{Conservation de la structure} & \textbf{Précision d'extraction} \\
+\hline
+Bibliothèques classiques (PDFBox, iText) & Non & Faible & Moyenne \\
+\hline
+OCR traditionnel (Tesseract) & Oui & Faible & Moyenne \\
+\hline
+OCR basé sur l'IA (Mistral OCR) & Oui & Élevée & Élevée \\
+\hline
+\end{tabular}
+\end{table}
+\subsection{Solution retenue}
+La solution retenue consiste à utiliser Mistral OCR pour convertir les documents PDF en texte structuré, puis Mistral Large pour extraire les informations utiles. Ce choix est motivé par les limites des bibliothèques classiques sur les documents scannés et par les difficultés des OCR traditionnels à préserver la structure du document. L’association de ces deux modèles permet d’obtenir une extraction fiable, structurée et facilement exploitable.
+%------------------------------------------------------------
+\section{Systèmes multi-agents et protocole MCP}
+
+Les systèmes multi-agents constituent une approche architecturale dans laquelle 
+plusieurs composants autonomes, appelés agents, collaborent pour accomplir des 
+tâches complexes en se répartissant les responsabilités selon leurs domaines 
+de compétence. Cette approche est particulièrement pertinente dans le contexte 
+des applications basées sur des modèles de langage, où différentes tâches 
+spécialisées — analyse documentaire, interaction conversationnelle, évaluation 
+sémantique — nécessitent une coordination structurée et découplée. Dans ce 
+projet, cette architecture est adoptée pour organiser les composants intelligents 
+du système et permettre leur interaction de manière modulaire et extensible.
+
+\subsection*{Solutions existantes}
+\begin{itemize}
+    \item \textbf{Architectures à agent unique :} approche dans laquelle un seul 
+    composant intelligent gère l'ensemble des tâches. Elle est simple à mettre 
+    en place mais devient rapidement un goulot d'étranglement lorsque la complexité 
+    des traitements augmente. La concentration de toutes les responsabilités sur 
+    un point unique nuit à la maintenabilité et limite fortement les possibilités 
+    d'extension.
+
+    \item \textbf{Frameworks multi-agents (LangChain \cite{langchain}, 
+    LangGraph \cite{langgraph}, AutoGen \cite{autogen}) :} bibliothèques 
+    permettant de concevoir des pipelines d'agents spécialisés capables de 
+    se coordonner. LangChain propose une abstraction des chaînes de traitement, 
+    LangGraph introduit une modélisation sous forme de graphes d'états, et 
+    AutoGen facilite la communication entre agents via des échanges de messages. 
+    Ces frameworks offrent une grande expressivité mais introduisent une 
+    complexité de configuration importante et créent une dépendance forte 
+    vis-à-vis de leur écosystème propre, rendant la migration ou l'extension 
+    difficiles.
+    \newpage
+
+    \item \textbf{Protocole MCP (Model Context Protocol) \cite{anthropic2024mcp} :}
+    standard ouvert conçu pour faciliter l'interaction entre les modèles de langage et les systèmes externes. MCP permet à un agent d'intelligence artificielle de découvrir et d'invoquer dynamiquement des outils exposés par une application. Cette approche favorise le découplage entre les modèles d'IA et les services métier tout en améliorant l'interopérabilité et l'extensibilité des systèmes.
+\end{itemize}
+
+\subsection*{Étude comparative}
+Le tableau \ref{tab:comparaison_mcp} compare les principales approches de structuration des agents intelligents selon des critères de modularité, d'extensibilité, de complexité et d'indépendance technologique.
+\begin{table}[H]
+\centering
+\caption{Comparaison des approches multi-agents}
+\label{tab:comparaison_mcp}
+\begin{tabular}{|l|c|c|c|c|p{1.8cm}|}
+\hline
+\textbf{Approche} & \textbf{Modularité} & \textbf{Extensibilité} & 
+\textbf{Complexité} & \textbf{Indépendance} & \textbf{Standard ouvert} \\
+\hline
+Agent unique         & Faible  & Faible  & Faible  & Élevée  & ---   \\
+\hline
+LangChain / AutoGen  & Élevée  & Moyenne & Élevée  & Faible  & Non \\
+\hline
+Protocole MCP        & Élevée  & Élevée  & Moyenne & Élevée  & Oui \\
+\hline
+\end{tabular}
+\end{table}
+\subsection*{Solution retenue}
+
+Parmi les différentes approches étudiées, le protocole MCP apparaît comme une solution particulièrement adaptée pour l’intégration de modèles de langage avec des services externes. Sa capacité à standardiser l’exposition des outils, tout en assurant un découplage entre les modèles et les systèmes métiers, en fait une approche pertinente dans les architectures modernes basées sur l’intelligence artificielle.
+
+Contrairement aux frameworks multi-agents traditionnels, MCP propose une approche plus légère et standardisée, facilitant l’interopérabilité et l’extension des systèmes sans dépendance forte à un framework spécifique.
+%------------------------------------------------------------
+\section{Mécanismes de sécurité}
+La sécurité constitue une exigence fondamentale dans tout système traitant 
+des données sensibles. Dans le cadre de ce projet, les informations manipulées 
+— qu'il s'agisse de données personnelles des candidats ou des dossiers des 
+employés — requièrent la mise en place de mécanismes garantissant la 
+confidentialité, l'intégrité et le contrôle des accès.
+\subsection{Solutions existantes}
+Plusieurs approches de sécurisation ont été examinées :
+\begin{itemize}
+    \item \textbf{Authentification par identifiants (login/mot de passe) :} 
+    mécanisme classique de contrôle d'accès reposant sur la vérification 
+    d'un couple identifiant/mot de passe. Simple à mettre en œuvre, il 
+    présente des vulnérabilités importantes en cas de compromission des 
+    credentials et ne permet pas une gestion fine des droits d'accès.
+    \item \textbf{Authentification par jeton (JWT) \cite{jwt_rfc} :} mécanisme 
+    reposant sur la génération de jetons signés contenant les informations 
+    d'identité et les droits de l'utilisateur. Il permet une authentification 
+    sans état (stateless), adaptée aux architectures orientées services, et 
+    offre une expiration contrôlée des sessions.
+    \item \textbf{Contrôle d'accès basé sur les rôles (RBAC) \cite{rbac} :} 
+    modèle de gestion des autorisations dans lequel les droits d'accès sont 
+    attribués en fonction du rôle de l'utilisateur. Il permet de définir 
+    précisément ce que chaque profil peut consulter ou modifier au sein 
+    du système.
+\end{itemize}
+\subsection{Étude comparative}
+Les mécanismes de sécurité étudiés se distinguent par leur capacité à gérer les autorisations, leur compatibilité avec les architectures orientées services et le niveau de protection qu'ils offrent. Le tableau \ref{tab:comparaison_securite} présente une synthèse des solutions analysées.
+\begin{table}[H]
+\centering
+\caption{Comparaison des mécanismes de sécurité}
+\label{tab:comparaison_securite}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Mécanisme} & \textbf{Gestion des rôles} & \textbf{Adapté SOA} & 
+\textbf{Sécurité} \\
+\hline
+Login / Mot de passe & Limitée  & Non & Moyenne \\
+\hline
+JWT                  & Partielle & Oui & Élevée  \\
+\hline
+JWT + RBAC           & Complète  & Oui & Élevée  \\
+\hline
+\end{tabular}
+\end{table}
+\subsection{Solution retenue}
+La combinaison \textbf{JWT et RBAC} a été retenue pour sécuriser le système. 
+L'authentification par jeton garantit la gestion stateless des sessions, 
+tandis que le modèle de contrôle d'accès basé sur les rôles permet de 
+restreindre précisément les fonctionnalités accessibles selon le profil 
+de chaque utilisateur — responsable RH ou collaborateur — en cohérence 
+avec les exigences du cahier des charges.
+%------------------------------------------------------------
+\section*{Conclusion}
+Ce chapitre a présenté une synthèse des travaux et des technologies existants 
+dans les cinq domaines clés du projet : l'orchestration de workflows, le 
+traitement du langage naturel, l'extraction d'information, les systèmes 
+multi-agents et les mécanismes de sécurité. Pour chaque domaine, les solutions 
+disponibles ont été comparées selon des critères adaptés aux exigences du 
+système, et la technologie retenue a été justifiée. Ces choix constituent 
+le socle technologique sur lequel repose la conception détaillée du système, 
+qui fera l'objet du chapitre suivant.

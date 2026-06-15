@@ -1,0 +1,475 @@
+
+\chapter{Analyse des besoins et conception}
+
+\section*{Introduction}
+
+Après avoir présenté le contexte général du projet, la problématique étudiée ainsi que les objectifs visés, ce chapitre est consacré à l'analyse des besoins et à la conception de la solution proposée. Cette étape joue un rôle essentiel dans le cycle de développement, puisqu'elle permet de définir précisément les exigences du système et de concevoir une architecture répondant aux attentes des utilisateurs.
+
+Dans un premier temps, nous identifions les besoins fonctionnels et non fonctionnels du système ainsi que les différents acteurs qui interagissent avec celui-ci. Nous présentons ensuite l'architecture détaillée de la solution afin de mettre en évidence l'organisation des différents composants et leurs interactions. Enfin, nous élaborons la conception UML qui permettent de modéliser le comportement et la structure du système avant sa phase de réalisation.
+
+
+% ─────────────────────────────────────────────
+\section{Identification des besoins}
+
+Cette étape définit les exigences fonctionnelles et non fonctionnelles du système, lesquelles
+décrivent respectivement les fonctionnalités attendues et les contraintes auxquelles la solution
+doit se conformer. Elle constitue un point de départ fondamental pour tout projet de
+développement et garantit la satisfaction du client vis-à-vis du produit livré.
+
+% ─────────────────────────────────────────────
+\subsection{Besoins fonctionnels}
+
+Les besoins fonctionnels décrivent les fonctionnalités spécifiques que le système doit exécuter
+en réponse aux requêtes des utilisateurs. Ils sont structurés en trois modules fonctionnels.
+
+\subsubsection{Module de réception et d'analyse automatique des CV}
+\begin{itemize}
+    \item \textbf{Téléversement de CV :} l'agent RH peut déposer un CV au format PDF afin
+    que le système en extrait automatiquement les informations essentielles (identité,
+    compétences, expérience, formation, langues, etc.).
+    \item \textbf{Validation et correction :} l'utilisateur peut modifier les informations
+    extraites avant enregistrement, conservant ainsi un contrôle sur les données
+    persistées sans déléguer intégralement la décision à l'IA.
+    \item \textbf{Saisie automatique en base :} une fois validées, les données structurées
+    sont enregistrées automatiquement dans la base de données Oracle.
+\end{itemize}
+
+\subsubsection{Module de coresspendance profil / poste}
+\begin{itemize}
+    \item \textbf{Recherche automatique de candidats :} pour chaque offre d'emploi, le
+    recruteur déclenche une recherche sémantique. Le système affiche les profils les
+    mieux adaptés avec leurs coordonnées et un score de présélection.
+    \item \textbf{Génération d'un rapport d'adéquation :} chaque profil candidat est
+    automatiquement comparé à l'offre via un workflow d'orchestration. Le processus
+    évalue les compétences, l'expérience, la formation et les langues pour calculer
+    une note globale sur 20. Un rapport structuré est généré, incluant la note, les
+    justifications, les points forts, les points faibles et une recommandation finale.
+\end{itemize}
+
+\subsubsection{Interface conversationnelle et accès aux données}
+\begin{itemize}
+    \item \textbf{Interaction en langage naturel :} l'utilisateur formule ses requêtes
+    librement (ex. : \og liste les candidats \fg{}, \og affiche les offres disponibles \fg{}).
+    L'assistant interprète ces intentions et génère automatiquement les actions nécessaires.
+    \item \textbf{Accès aux données via le protocole MCP :} grâce à l'intégration du
+    \textit{Model Context Protocol}, l'agent conversationnel peut exécuter des opérations
+    sur le système d'information, interroger la base de données et restituer les résultats
+    de manière structurée, sans navigation manuelle dans l'interface.
+\end{itemize}
+
+% ─────────────────────────────────────────────
+\subsection{Besoins non fonctionnels}
+
+Les besoins non fonctionnels définissent les contraintes de qualité, de performance et
+d'architecture auxquelles le système doit se conformer.
+
+\begin{itemize}
+    \item \textbf{Performance et temps de réponse :} le traitement des requêtes en langage
+    naturel et l'accès aux données via MCP doivent s'effectuer en quelques secondes afin
+    d'assurer une expérience utilisateur fluide et quasi instantanée.
+
+    \item \textbf{Sécurité et confidentialité :} compte tenu de la sensibilité des données
+    RH (CV, informations personnelles, évaluations), le système doit assurer un contrôle
+    d'accès strict basé sur les rôles (RBAC). L'assistant conversationnel ne restitue que
+    les informations autorisées selon le profil de l'utilisateur connecté.
+
+    \item \textbf{Ergonomie et utilisabilité :} l'interface doit permettre une interaction
+    naturelle en langage libre, tolérante aux variations linguistiques et aux erreurs de
+    saisie, tout en restant intuitive pour des utilisateurs non techniques.
+
+    \item \textbf{Fiabilité des résultats :} les réponses de l'assistant doivent être
+    strictement fondées sur les données du système d'information, sans génération
+    d'informations non vérifiées ou hallucinées.
+
+    \item \textbf{Extensibilité et maintenabilité :} l'architecture modulaire doit permettre
+    l'ajout de nouvelles fonctionnalités (validation de congés, tests techniques, etc.)
+    sans modification majeure du système existant.
+
+    \item \textbf{Disponibilité :} le système doit garantir une haute disponibilité afin
+    d'assurer un fonctionnement continu des services pour l'ensemble des utilisateurs.
+\end{itemize}
+
+% ─────────────────────────────────────────────
+\section{Identification des acteurs du système}
+
+Un acteur représente toute entité externe qui interagit directement avec le système 
+pour atteindre un objectif précis. Dans le cadre de ce système intelligent de gestion 
+RH, trois acteurs principaux ont été identifiés.
+
+\begin{itemize}
+
+    \item \textbf{L'Employé / Collaborateur} : utilisateur final de la plateforme. 
+    Il accède au système pour consulter ses informations personnelles et suivre 
+    l'état de ses congés via l'assistant conversationnel intégré.
+
+    \item \textbf{Le Responsable RH / Recruteur} : utilisateur opérationnel de la 
+    plateforme. Il gère l'ensemble des collaborateurs et des départements, pilote 
+    le processus de recrutement en déposant et analysant les CV des candidats, 
+    publie les offres d'emploi et sélectionne les profils les plus adaptés. 
+    Il dispose également d'un accès étendu à l'assistant conversationnel pour 
+    consulter les informations des employés par département. Ses privilèges 
+    englobent l'ensemble de ceux accordés à l'Employé.
+
+    \item \textbf{L'Administrateur} : responsable technique et organisationnel 
+    de la plateforme. Il gère les comptes utilisateurs, attribue les rôles et 
+    contrôle les droits d'accès de l'ensemble des utilisateurs du système. 
+    Il dispose de la totalité des privilèges accordés au Responsable RH et 
+    à l'Employé.
+    \end{itemize}
+    En complément de ces acteurs, le système interagit avec un \textbf{service externe d'intelligence artificielle} chargé de l'analyse automatique des CV, de l'extraction des informations contenues dans les documents et du traitement des requêtes adressées à l'assistant conversationnel. Bien qu'il ne soit pas considéré comme un acteur métier, ce service constitue un composant externe essentiel au fonctionnement de la solution.
+
+La figure \ref{fig:acteurs-systeme} présente les différents acteurs du système ainsi que le service externe avec lequel celui-ci interagit.
+
+ \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\textwidth]{img/acteursysteme.PNG}
+        \caption{figure des acteurs du système}
+        \label{fig:acteurs-systeme}
+    \end{figure}
+
+\newpage
+\section{Architecture détaillée du système}
+
+La solution repose sur une \textbf{architecture orientée services (SOA)} structurée en quatre couches faiblement couplées. Ces couches communiquent à travers des protocoles standardisés tels que \textbf{HTTP/REST} et \textbf{SSE}. Cette approche garantit la modularité, la maintenabilité et l’extensibilité de la plateforme.
+
+\subsection{Description des couches}
+
+\begin{itemize}
+
+    \item \textbf{Couche Présentation (React) :} développée sous forme de \textit{Single Page Application (SPA)}, elle offre deux interfaces principales adaptées aux utilisateurs. Le responsable RH dispose d’un tableau de bord pour la gestion des candidatures et des offres d’emploi, ainsi que d’un assistant conversationnel. L’employé accède à une interface de chat lui permettant de formuler ses requêtes en langage naturel.
+
+    \item \textbf{Couche Orchestration (n8n) :} assure la coordination et l’automatisation des différents traitements. Les requêtes issues du frontend sont reçues via des Webhooks. Selon le type de demande, n8n exécute des workflows, orchestre les appels aux services d’intelligence artificielle et interagit avec le backend Spring Boot.
+
+    \item \textbf{Services externes (Mistral AI) :} les capacités d’intelligence artificielle sont fournies par deux modèles complémentaires : \textit{mistral-ocr-latest} pour l’extraction du contenu des documents PDF, et \textit{mistral-large-latest} pour les tâches d’analyse sémantique, notamment l’évaluation des candidatures et la génération de rapports.
+
+    \item \textbf{Couche Services (Spring Boot) :} regroupe les services métier du système et repose sur deux mécanismes complémentaires :
+
+    \begin{itemize}
+        \item Une \textbf{API REST}, permettant d’exposer et de manipuler les ressources du système (CV, employés, comptes, départements, offres) à travers des opérations HTTP standards (GET, POST, PUT, DELETE). Cette API assure l’interopérabilité entre les différents composants de la plateforme.
+
+        \item Un \textbf{serveur MCP} (\textit{Model Context Protocol}), permettant d’exposer certaines fonctionnalités métier sous forme d’outils accessibles par les agents conversationnels via le transport SSE.
+    \end{itemize}
+
+    Le protocole MCP repose sur trois concepts fondamentaux \cite{anthropic2024mcp} :
+
+    \begin{itemize}
+        \item \textbf{Les outils (Tools) :} fonctions exposées par le serveur MCP et appelées par l’agent selon le contexte de la requête. Chaque outil est décrit par un nom, une description et un schéma de paramètres.
+
+        \item \textbf{La découverte dynamique :} le client MCP interroge le serveur afin de récupérer la liste des outils disponibles au début de la session, ce qui permet une extensibilité sans modification de l’agent.
+
+        \item \textbf{Le transport SSE (Server-Sent Events) :} mécanisme de communication asynchrone permettant le transfert des résultats des outils en temps réel.
+    \end{itemize}
+
+    Cette architecture permet un découplage fort entre les services métier et les agents intelligents, tout en garantissant un accès sécurisé aux données via la couche Spring Boot.
+
+    \item \textbf{Couche Données (Oracle + JPA) :} les données sont stockées dans une base relationnelle Oracle XE. L’accès est assuré via \textit{Spring Data JPA} (Hibernate), facilitant les opérations de persistance et de manipulation des entités métier.
+
+\end{itemize}
+
+
+Ce mécanisme garantit qu'aucun accès direct à la base de données n'est accordé à l'agent,
+toute requête transitant par la couche de service Spring Boot, ce qui assure la sécurité et
+l'encapsulation métier.
+\newpage
+La figure \ref{fig:architecture_globale} illustre l'architecture générale du système, organisée autour de trois axes complémentaires :
+
+\begin{itemize}
+    \item \textbf{Axe 1 : Frontend React} : assure l'interface utilisateur, la navigation au sein de l'application et la visualisation des données. Il permet aux différents acteurs du système d'interagir avec les fonctionnalités proposées.
+
+    \item \textbf{Axe 2 : Backend Spring Boot \& Oracle} : centralise la logique métier, la gestion des données et les mécanismes de sécurité. Il expose les fonctionnalités du système à travers des API REST ainsi que des services accessibles via le protocole MCP.
+
+    \item \textbf{Axe 3 : Workflows n8n} : prend en charge l'orchestration des processus métier, l'automatisation des tâches et l'intégration des services d'intelligence artificielle nécessaires aux différents traitements.
+\end{itemize}
+
+Ces trois axes interagissent de manière cohérente afin de constituer une plateforme intégrée, modulaire et extensible, capable de répondre aux besoins fonctionnels et techniques du système.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth,keepaspectratio]{Architectureglobal}
+\caption{Architecture globale du système}
+\label{fig:architecture_globale}
+\end{figure}
+
+\section{Conception UML}
+Comme la méthode Merise, la conception UML adopte une vision concrète du système pour bien distinguer les données des traitements qui leur sont appliqués. Cette approche, utilisée en programmation orientée objet, s'appuie sur la méthode OMT de James Rumbaugh. Celle-ci permet de représenter un système sous trois angles complémentaires : les éléments statiques (structure fixe), les éléments dynamiques (comportements dans le temps) et les éléments fonctionnels (opérations réalisées).
+\subsection{Le cas d'utilisation }
+Un cas d’usage (UC) est une organisation de travail importante qui correspond à une interaction discrète entre un utilisateur (humain ou machine) et un système. Ce dernier permet d’organiser les exigences des utilisateurs et les buts du système.
+\subsection{Diagramme des cas d'utilisation}
+
+Le diagramme de cas d’utilisation est une représentation UML utilisée dans l’ordre de donner
+une vision globale sur le fonctionnement d’un système logiciel.Dans une représentation de cas
+d’utilisation, il y a des acteurs qui interagissent avec des cas d’utilisation.\\
+Le diagramme de cas d'utilisation UML synthétisé ci-dessous délimite le périmètre du système et illustre les interactions fonctionnelles clés entre nos acteurs et les fonctionnalités métiers majeures de l'application.
+
+\begin{itemize}
+\item[$\bullet$] \textbf{
+Diagramme de cas d'utilisation Générale:}
+\\
+ Le diagramme \ref{fig:use_case_general} vise à offrir une vue d’ensemble de notre système en synthétisant l’ensemble des interactions entre les acteurs et le système.
+
+
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\columnwidth,keepaspectratio]{generl}
+\caption{Diagramme des cas d'utilisation général}
+\label{fig:use_case_general}
+\end{figure}
+ \newpage
+\item[$\bullet$] \textbf{
+Diagramme de cas d'utilisation raffiné  "s'authentifier"}\\
+Dans cette partie nous allons détailler le cas d'utilisation "s'authentifier"
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.10\columnwidth,keepaspectratio]{auth}
+\caption{Diagramme  de cas d'utilisation raffiné  "s'authentifier"}
+\label{fig:use_case_s'authentifier}
+\end{figure}
+\newpage
+\item[$\bullet$] \textbf{
+Diagramme de cas d'utilisation raffiné  "Créer un compte"}\\
+Dans le but de mieux expliquer le cas d’utilisation "Créer un compte" nous
+nous exloitons le diagramme \ref{fig:use_case_createacc}
+ \begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\columnwidth,keepaspectratio]{Cas_6_Gestion_comptes}
+\caption{Diagramme de cas d'utilisation raffiné  "Créer un compte"}
+\label{fig:use_case_createacc}
+\end{figure}
+
+\item[$\bullet$] \textbf{
+Diagramme de cas d'utilisation raffiné "Téléverser et Analyser un Cv"}\\
+Dans l’optique de raffiner le cas d’utilisation « Téléverser et Analyser un Cv» nous basons sur cette figure \ref{fig:use_case_Cv} :
+ \begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\columnwidth,keepaspectratio]{cv}
+\caption{Diagramme de cas d'utilisation raffiné « Téléverser  et Analyser un Cv» }
+\label{fig:use_case_Cv}
+\end{figure}
+\newpage
+
+
+
+
+
+
+\item[$\bullet$] \textbf{
+Diagramme de cas d'utilisation raffiné  "Gestion des employés et département"}\\
+Dans le but de mieux expliquer le cas d’utilisation "Gestion des employés et département " nous
+nous exloitons le diagramme \ref{fig:use_case_employer}
+ \begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\columnwidth,keepaspectratio]{Cas_4_Employes}
+\caption{Diagramme de cas d'utilisation raffiné  " Gestion des employés et départements"}
+\label{fig:use_case_employer}
+\end{figure}
+
+\item[$\bullet$] \textbf{
+Diagramme de cas d'utilisation raffiné  "Interagir avec l'assistant Chat"}
+\\ Dans cette partie nous allons détailler le cas d’utilisation "Interagir avec l'assistant Chat" comme le montre
+figure \ref{fig:use_case_chat}
+
+ \begin{figure}[htbp]
+\centering
+\includegraphics[width=1.12\columnwidth,keepaspectratio]{chatdernier}
+\caption{Diagramme de cas d'utilisation raffiné  "Interagir avec l'assistant Chat"}
+\label{fig:use_case_chat}
+\end{figure}
+\end{itemize}
+\newpage
+\subsection{Diagramme de classes}
+Le diagramme de classes est central en modélisation orientée objet, souvent obligatoire. Contrairement au diagramme de cas d'utilisation, qui offre une vue externe du système, le diagramme de classes en montre la structure interne. Cette vue statique modélise les classes et leurs relations (association, généralisation, dépendances), indépendamment de tout langage de programmation.
+
+Dans notre système, on distingue trois pôles centraux : les employés (Employee), les départements (Department) et les offres d'emploi (JobOffer). La classe Employee regroupe les informations personnelles et professionnelles (nom, email, salaire, etc.) ainsi que les opérations de gestion (création, mise à jour, suppression). \\Chaque employé peut être associé à un compte (login, mdp, rôle) et à un curriculum vitae (CV). Un employé supervise d'autres employés (relation supervisé par), peut être affecté à un département, et un département est géré par un employé. Par ailleurs, une JobOffer est liée (concerne) à un département et peut faire l'objet d'une analyse ou d'une publication. Ce diagramme offre ainsi une vue statique complète des classes, de leurs attributs, méthodes et associations.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\columnwidth,keepaspectratio]{class}
+\caption{Diagramme de classes}
+\label{fig:diagrammeclas}
+\end{figure}
+\newpage
+
+\subsection{Diagrammes de séquences}
+Le diagramme de séquence représente la séquence de messages entre les objets lors d’une
+interaction. Ce schéma regroupe un ensemble d’objets, symbolisés par des lignes de vie, qui peuvent
+aussi représenter les structures de régulation entre ces éléments, ainsi que les échanges de messages
+entre ces objets.
+\\
+Dans ce qui suit, nous présentons les diagrammes de séquences spécifiques à notre projet, qui servent à représenter les enchaînements particuliers des scénarios. Nous illustrons le diagramme de séquence pour le dépôt et l'évaluation automatisée d'un CV, ainsi que pour la gestion des requêtes du chatbot, en expliquant leur fonctionnement.
+\newpage
+\begin{itemize}
+\item[$\bullet$] \textbf{
+Diagramme de Séquence s'authentifier}\\
+Voici le diagramme de séquence pour l'authentification d'un utilisateur figure \ref{fig:cas1}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\columnwidth,keepaspectratio]{img/cse111.png}
+\caption{Diagramme de Séquence s'authentifier}
+\label{fig:cas1}
+\end{figure}
+
+Ce diagramme est décrit plus en détail dans la figure \ref{fig:desc}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\columnwidth,keepaspectratio]{img/uthhhh.png}
+\caption{Description de diagramme de séquence ’s'authentifier’}
+\label{fig:desc}
+\end{figure}
+\end{itemize}
+
+
+
+
+
+
+\newpage
+\begin{itemize}
+\item[$\bullet$] \textbf{
+Diagramme de Séquence Gestion Offre d'emploi}\\
+La figure \ref{fig:cas2}présente le diagramme de séquence relatif à la gestion des offres d'emploi (consultation, filtrage, postulation). 
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\columnwidth,keepaspectratio]{img/Cas2.png}
+\caption{Diagramme de Séquence Gestion Offre d'emploi}
+\label{fig:cas2}
+\end{figure}
+Nous détaillons ce diagramme dans la figure \ref{fig:cas2desc}.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1.1\columnwidth,keepaspectratio]{img/desc2.png}
+\caption{Description de diagramme de séquence  Offre d'emploi}
+\label{fig:cas2desc}
+\end{figure}
+
+
+
+
+
+
+
+\newpage
+\item[$\bullet$] \textbf{
+Diagramme de Séquence Analyse Cv}\\
+La figure \ref{fig:cas3} illustre le diagramme de séquence pour le scénario d'analyse de CV (soumission, extraction des données, calcul du score de compatibilité). 
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\columnwidth,keepaspectratio]{img/cas333.png}
+\caption{Diagramme de Séquence Analyse Cv}
+\label{fig:cas3}
+\end{figure}
+Une description détaillée de ce diagramme figure dans la figure \ref{fig:cas3desc}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\columnwidth,keepaspectratio]{img/desc33.png}
+\caption{Description de diagramme de séquence ’Analyse Cv’}
+\label{fig:cas3desc}
+\end{figure}
+\newpage
+\item[$\bullet$] \textbf{
+Diagramme de Séquence Gestion des employés et département}\\
+Voici, dans la figure \ref{fig:cas4}, le diagramme de séquence pour la gestion des employés par le responsable RH, accompagné de sa description dans la figure \ref{fig:cas4desc}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\columnwidth,keepaspectratio]{img/seqemp.png}
+\caption{Diagramme de Séquence ’Gestion des employés et département’}
+\label{fig:cas4}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\columnwidth,keepaspectratio]{img/desc4.png}
+\caption{Description de diagramme de séquence ’Gestion des employés et département’}
+\label{fig:cas4desc}
+\end{figure}
+\newpage
+\item[$\bullet$] \textbf{
+Diagramme de Séquence Chatbot conversationel}\\
+La figure \ref{fig:cas5} présente le diagramme de séquence relatif à l'assistance RH par chatbot IA. 
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\columnwidth,keepaspectratio]{img/css4.jpg}
+\caption{Diagramme de Séquence Chatbot conversationel}
+\label{fig:cas5}
+\end{figure}
+Nous détaillons ce diagramme dans la figure \ref{fig:cas5desc}  
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\columnwidth,keepaspectratio]{img/desc5.png}
+\caption{Description de diagramme de séquence   Chatbot conversationel}
+\label{fig:cas5desc}
+\end{figure}
+\newpage
+
+\item[$\bullet$] \textbf{
+Diagramme de Séquence Gestion des Comptes}\\
+\end{itemize}
+Voici, dans la figure \ref{fig:cas6}, le diagramme de séquence pour la gestion des comptes utilisateurs par l'administrateur système, accompagné de sa description dans la figure \ref{fig:cas6desc}.
+
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\columnwidth,keepaspectratio]{img/css6.jpg}
+\caption{Diagramme de Séquence Gestion des Comptes}
+\label{fig:cas6}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=1\columnwidth,keepaspectratio]{img/des6.png}
+\caption{Description de diagramme de séquence Gestion des Comptes}
+\label{fig:cas6desc}
+\end{figure}
+\newpage
+\subsection{Diagrammes d'activités}
+
+\begin{itemize}
+\item[$\bullet$] \textbf{
+Diagramme d'activités de workflow 1 : Analyse de CV par OCR et LLM}\\
+La figure \ref{fig:Act1} présente le diagramme de séquence relatif au traitement automatique d'un CV depuis son upload jusqu'à sa sauvegarde, incluant l'extraction OCR, la classification par LLM et le rejet des documents non conformes. 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.6\columnwidth,keepaspectratio]{img/cct1.png}
+\caption{Diagramme d'activités de workflow 1: Analyse de CV par OCR et LLM}
+\label{fig:Act1}
+\end{figure}
+\newpage
+\item[$\bullet$] \textbf{
+Diagramme d'activités de workflow : Coresspandanse CV / Offre et generation de rapport detailles }\\
+La figure\ref{fig:Act2} illustre le diagramme de séquence pour l'évaluation d'un CV par rapport à une offre d'emploi, avec la construction du résumé, la vérification des données manquantes, le calcul du score sur 20 (détaillé par critères) et la génération du rapport.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\columnwidth,keepaspectratio]{img/cct2.png}
+\caption{Diagramme d'activités de workflow 2: Correspendance  CV / Offre d'emploi par LLM NLP}
+\label{fig:Act2}
+\end{figure}
+
+\item[$\bullet$] \textbf{
+Diagramme d'activités de workflow 3 : Chatbot RH avec Agent IA et MCP Server }\\
+La figure \ref{fig:Act3} présente le diagramme de séquence relatif au traitement d'une requête par le chatbot IA, incluant l'analyse de la demande, l'appel aux outils MCP si des données RH sont nécessaires, ou la réponse directe dans le cas contraire.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\columnwidth,keepaspectratio]{img/cct33.png}
+\caption{Diagramme d'activités de workflow 3 : Chatbot RH avec Agent IA et MCP Server}
+\label{fig:Act3}
+\end{figure}
+\newpage
+\section*{Conclusion}
+
+Ce chapitre a posé les bases nécessaires à la réalisation du projet. Nous avons d'abord identifié les besoins fonctionnels et non fonctionnels du système, en mettant l'accent sur l'analyse automatique des CV, l'évaluation des profils et l'assistance par chatbot. Les contraintes de performance, de sécurité et de fiabilité ont également été définies.
+\\
+Nous avons ensuite présenté les trois acteurs du système (employé, responsable RH, administrateur) ainsi que l'architecture globale organisée autour de trois axes : frontend React, backend Spring Boot avec Oracle, et orchestration n8n. L'intégration du protocole MCP pour l'accès aux données a été mise en avant.
+\\
+Enfin, la conception UML a permis de modéliser le système à travers des diagrammes de cas d'utilisation, de classes, de séquences et d'activités, offrant une vision claire des interactions et des traitements automatisés.
+\\
+Ces spécifications constituent le socle sur lequel s'appuiera la phase de réalisation.
+

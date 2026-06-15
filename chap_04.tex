@@ -1,0 +1,813 @@
+\chapter{Réalisation}
+\section*{Introduction}
+Ce chapitre présente la phase de réalisation du système de gestion RH intelligent.
+Après avoir formalisé les besoins et l'architecture dans le chapitre précédent, nous
+décrivons ici la concrétisation technique de la solution. La présentation est organisée
+selon les trois couches de l'architecture retenue : la couche présentation (frontend React),
+la couche services (backend Spring Boot et base de données Oracle), et la couche
+orchestration (workflows n8n). Pour chaque couche, nous détaillons les composants
+développés, les interfaces réalisées et les mécanismes mis en œuvre.
+Nous commençons par décrire l'environnement de travail utilisé pour le développement,
+avant de parcourir chacune des trois couches dans l'ordre de leur interaction avec
+l'utilisateur final.
+%==============================================================================%
+\section{Environnement de travail}
+%==============================================================================%
+\subsection{Environnement matériel}
+Le développement du projet a été réalisé sur un poste de travail MSI Desktop
+présentant les caractéristiques suivantes :
+\begin{itemize}
+    \item \textbf{Mémoire vive :} 16 Go
+    \item \textbf{Processeur :} Intel Core i5-10500H
+    \item \textbf{Système d'exploitation :} Windows 10 Professionnel 64 bits
+\end{itemize}
+\subsection{Environnement logiciel}
+Le tableau~\ref{tab:outils} récapitule les principaux outils utilisés lors du
+développement du projet.
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{|p{3cm}|p{9.5cm}|}
+\hline
+\rowcolor{blue!15}
+\textbf{Outil} & \textbf{Utilisation dans le projet} \\
+\hline
+\textbf{VS Code} & Éditeur de code principal pour le développement du frontend React
+et la configuration des workflows n8n. Son écosystème d'extensions (ESLint,
+Prettier, REST Client) a facilité le développement. \\
+\hline
+\textbf{IntelliJ IDEA} & IDE utilisé pour le développement du backend Spring Boot,
+offrant un support natif de Maven, JPA et le débogage Java. \\
+\hline
+\textbf{Draw.io} & Outil de modélisation utilisé pour la conception des diagrammes
+UML (cas d'utilisation, classes, séquences) et des schémas d'architecture. \\
+\hline
+\textbf{Docker Desktop} & Plateforme de conteneurisation utilisée pour le déploiement
+de n8n et l'isolation des services d'orchestration. \\
+\hline
+\textbf{Postman} & Outil de test des endpoints REST du backend Spring Boot
+et des webhooks n8n. \\
+\hline
+\textbf{SQL Developer} & Client de base de données utilisé pour l'administration
+et la vérification des données dans Oracle XE. \\
+\hline
+\end{tabular}
+\caption{Outils logiciels utilisés pour le développement}
+\label{tab:outils}
+\end{table}
+%==============================================================================%
+\section{Réalisation de la couche présentation (Frontend React)}
+%==============================================================================%
+\subsection{Architecture du frontend}
+Le frontend de l'application est développé avec \textbf{React.js} et constitue une
+\textit{Single Page Application} (SPA). Il utilise le système de routage
+\textbf{React Router v6} pour gérer la navigation entre les différentes vues,
+avec un mécanisme de protection des routes basé sur le token JWT stocké dans
+le \texttt{localStorage}.
+Le fichier principal \texttt{App.js} définit la structure de routage suivante :
+\begin{itemize}
+    \item \texttt{/login} $\rightarrow$ composant \texttt{Login} (route publique)
+    \item \texttt{/dashboard} $\rightarrow$ composant \texttt{Dashboard} (route protégée)
+    \item \texttt{/admin} $\rightarrow$ composant \texttt{AdminDashboard} (route protégée)
+    \item \texttt{/job-session} $\rightarrow$ composant \texttt{JobSession} (route protégée)
+    \item \texttt{/create-compte} $\rightarrow$ composant \texttt{CreateCompte}
+\end{itemize}
+Le tableau~\ref{tab:composants-react} présente l'ensemble des composants React
+développés et leur rôle dans l'application.
+\begin{longtable}[c]{
+    |p{.30\textwidth}
+    |p{.60\textwidth}|
+}
+    \caption{Composants React du frontend}
+    \label{tab:composants-react}\\
+    \hline
+    \textbf{Composant} & \textbf{Rôle} \\
+    \hline
+    \texttt{Login.jsx} & Formulaire d'authentification, appel \texttt{POST /api/auth/login} \\
+    \hline
+    \texttt{Dashboard.jsx} & Tableau de bord principal : chat IA, upload PDF, matching offre \\
+    \hline
+    \texttt{ChatBox.jsx} & Interface de chat conversationnel avec l'agent IA \\
+    \hline
+    \texttt{AdminDashboard.jsx} & Gestion centralisée de toutes les entités (CVs, agents, comptes\ldots) \\
+    \hline
+    \texttt{JobSession.jsx} & Gestion des offres d'emploi et matching IA \\
+    \hline
+    \texttt{CreateCompte.jsx} & Formulaire de création de compte utilisateur \\
+    \hline
+    \texttt{layout.jsx} & Mise en page commune (barre de navigation latérale) \\
+    \hline
+\end{longtable}
+\subsection{Interface de connexion}
+L'interface de connexion (figure~\ref{fig:logininterface}) constitue le point d'entrée
+sécurisé du système. L'utilisateur saisit son nom d'utilisateur et son mot de passe.
+Le composant \texttt{Login.jsx} envoie une requête \texttt{POST /api/auth/login} au
+backend Spring Boot. En cas de succès, le token JWT reçu est stocké dans le
+\texttt{localStorage} du navigateur et l'utilisateur est redirigé vers le tableau
+de bord correspondant à son rôle.
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=0.80\columnwidth]{logininterface}}
+    \caption{Interface de connexion --- HR Portal Login}
+    \label{fig:logininterface}
+\end{figure}
+\subsection{Tableau de bord principal}
+Le composant \texttt{Dashboard.jsx} constitue le cœur du frontend. Son architecture
+en CSS Grid s'adapte automatiquement au rôle de l'utilisateur : un agent RH
+(rôle \texttt{AGENT\_RH}, vérifié via JWT) accède à une interface à trois colonnes
+débloquant deux modules supplémentaires, tandis qu'un utilisateur standard ne
+voit que l'assistant conversationnel.
+Les trois fonctionnalités orchestrées sont :
+\begin{itemize}
+    \item \textbf{Assistant conversationnel (ChatBox) :} accessible à tous les
+    utilisateurs, il permet d'interagir en langage naturel avec l'assistant RH
+    virtuel sans passer par des menus.
+    \item \textbf{Analyse intelligente de CV :} l'agent RH dépose un fichier PDF,
+    transmis via webhook à un workflow n8n qui en extrait les données structurées
+    (nom, expériences, compétences, langues) sous forme JSON. Le tableau de bord
+    affiche ces données visuellement et autorise une correction manuelle avant
+    sauvegarde définitive en base via \texttt{POST /api/cvs}.
+    \item \textbf{Correspondance  CV/ offre d'emploi :} après analyse du CV, l'agent saisit
+    une description de poste et le système soumet les deux sources à un second
+    workflow IA, qui retourne un score de correspondance. Un garde-fou bloque
+    l'analyse si aucun CV n'a été traité au préalable.
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=0.90\columnwidth]{dashboardinterface}}
+    \caption{Tableau de bord principal --- Assistant IA et analyse documentaire}
+    \label{fig:dashboard}
+\end{figure}
+\subsubsection{Cycle de vie du traitement d'un CV}
+Le composant implémente un cycle complet de traitement du CV en plusieurs étapes :
+\begin{enumerate}
+    \item \textbf{Upload :} sélection d'un fichier PDF via un composant drag-and-drop.
+    \item \textbf{Envoi au webhook n8n :} \texttt{POST /webhook/hr-agent} avec le
+    fichier en \texttt{FormData}.
+    \item \textbf{Parsing de la réponse JSON :} la fonction \texttt{parseAiResponse()}
+    extrait les données structurées (nom, email, compétences, expériences, formations,
+    langues) depuis la réponse JSON du workflow.
+    \item \textbf{Affichage structuré :} présentation du CV analysé sous forme de
+    carte avec sections repliables.
+    \item \textbf{Édition :} formulaire d'édition inline permettant de corriger les
+    données extraites avant sauvegarde.
+    \item \textbf{Sauvegarde :} \texttt{POST /api/cvs} pour enregistrer le CV en
+    base Oracle.
+\end{enumerate}
+\subsubsection{Correspondance  offre / CV depuis le tableau de bord}
+Le panneau droit permet à l'agent RH de saisir une offre d'emploi et de la comparer
+au CV analysé. La fonction \texttt{handleJobOfferSubmit()} construit un payload JSON
+contenant à la fois les données de l'offre et les données du CV, puis l'envoie
+au webhook \texttt{/webhook/cv-job-matching}.
+\subsection{Interface de gestion des offres d'emploi}
+\label{sec:jobsession}
+Le composant \texttt{JobSession.jsx} constitue le module de recrutement central de
+l'application. Il offre à l'agent RH un espace de travail complet pour piloter
+l'intégralité du cycle de vie d'une offre d'emploi : de sa création jusqu'à la
+sélection finale des candidats grâce à l'évaluation par intelligence artificielle.
+L'interface est organisée autour de deux zones principales :
+\begin{itemize}
+    \item \textbf{La liste des offres :} un tableau paginé affichant toutes les
+    offres d'emploi avec leurs informations clés (titre, département, localisation,
+    type de contrat, statut) et les actions disponibles (éditer, supprimer, lancer
+    le matching IA).
+    \item \textbf{Le panneau de gestion :} un formulaire multi-sections permettant
+    de créer ou modifier une offre d'emploi en détail.
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=0.90\columnwidth]{jobsesion1}}
+    \caption{Vue principale de Job Session --- Liste des offres d'emploi actives}
+    \label{fig:jobsession}
+\end{figure}
+\subsubsection{Opérations CRUD sur les offres}
+Le composant implémente les quatre opérations fondamentales sur les offres d'emploi,
+chacune associée à un appel REST vers le backend Spring Boot :
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\footnotesize
+\begin{tabular}{|p{2.5cm}|p{3.5cm}|p{6.5cm}|}
+\hline
+\rowcolor{blue!15}
+\textbf{Opération} & \textbf{Endpoint} & \textbf{Comportement dans l'interface} \\
+\hline
+\textbf{Lister} & \texttt{GET /api/job-offers} & Chargement au montage via \texttt{useEffect},
+affichage dans le tableau paginé \\
+\hline
+\textbf{Créer} & \texttt{POST /api/job-offers} & Soumission du formulaire multi-sections,
+réinitialisation après succès \\
+\hline
+\textbf{Modifier} & \texttt{PUT /api/job-offers/\{id\}} & Pré-remplissage du formulaire
+avec les données de l'offre sélectionnée \\
+\hline
+\textbf{Supprimer} & \texttt{DELETE /api/job-offers/\{id\}} & Confirmation utilisateur,
+suppression immédiate et rafraîchissement de la liste \\
+\hline
+\end{tabular}
+\caption{Opérations CRUD sur les offres d'emploi}
+\label{tab:crud-joboffer}
+\end{table}
+\subsubsection{Formulaire de création d'offre}
+Le formulaire de création d'offre est structuré en quatre sections logiques,
+permettant une saisie guidée et exhaustive de chaque poste à pourvoir
+(figures~\ref{fig:addpost1} et~\ref{fig:addpost2}) :
+\begin{enumerate}
+    \item \textbf{Informations générales :} intitulé du poste, département,
+    localisation, type de contrat (CDI, CDD, Stage, Freelance).
+    \item \textbf{Détails du poste :} niveau d'expérience requis, niveau d'études,
+    fourchette salariale et description complète du poste.
+    \item \textbf{Compétences et prérequis :} mode de travail (Présentiel, Hybride,
+    Télétravail) sélectionnable via des boutons-tags interactifs ; liste de
+    compétences ajoutables dynamiquement avec un système de tags.
+    \item \textbf{Options de publication :} date de publication et statut de l'offre
+    (Brouillon ou Publication immédiate).
+\end{enumerate}
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=1\columnwidth]{addnewpost}}
+    \caption{Formulaire de création d'offre --- Informations générales et détails du poste}
+    \label{fig:addpost1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=1\columnwidth]{addnewpost2}}
+    \caption{Formulaire de création d'offre --- Compétences requises et options de publication}
+    \label{fig:addpost2}
+\end{figure}
+\subsubsection{Correspondance  IA depuis Job Session}
+La fonctionnalité la plus avancée du composant est le \textbf{matching intelligent}
+entre une offre d'emploi et les CVs disponibles en base de données Oracle. Ce processus
+est déclenché par l'agent RH en cliquant sur l'icône \textit{Sparkles} dans la ligne
+d'une offre.
+\paragraph{Flux d'exécution du matching :}
+\begin{enumerate}
+    \item L'agent RH clique sur l'icône de matching d'une offre.
+    \item Le composant envoie un message structuré à l'agent IA via
+    \texttt{POST /api/chat}, incluant le titre du poste, les compétences requises
+    et la description de l'offre.
+    \item L'agent IA traite la requête, interroge la base Oracle via MCP, et
+    retourne une réponse structurée en JSON listant les candidats avec leurs scores
+    de compatibilité.
+    \item Une \textbf{modale dynamique} s'affiche avec la liste des candidats
+    suggérés, classés par pertinence.
+\end{enumerate}
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=1\columnwidth]{findcvbymcp}}
+    \caption{Matching en cours --- L'agent IA interroge la base Oracle via le protocole MCP}
+    \label{fig:findcvmcp}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=1\columnwidth]{cvfound}}
+    \caption{Résultats du correspondance cv /offre d'emploi --- Candidats classés par un score de présélection}
+    \label{fig:cvfound}
+\end{figure}
+Depuis la modale de résultats, l'agent RH peut sélectionner un candidat et générer
+un \textbf{rapport d'évaluation détaillé}. La fonction \texttt{handleGenerateReport()}
+récupère le CV complet depuis Oracle, désérialise les champs JSON, puis envoie un
+payload enrichi au webhook \texttt{/webhook/cv-job-matching}. L'évaluation est
+réalisée par Mistral selon le barème présenté dans le tableau~\ref{tab:bareme-jobsession}.
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\footnotesize
+\begin{tabular}{|p{5.5cm}|p{1.8cm}|p{6cm}|}
+\hline
+\rowcolor{blue!15}
+\textbf{Critère d'évaluation} & \textbf{Barème} & \textbf{Description} \\
+\hline
+Adéquation du poste visé & /5 & Correspondance entre le poste visé par le candidat
+et le poste proposé \\
+\hline
+Expérience professionnelle & /5 & Années et qualité des expériences par rapport
+aux exigences \\
+\hline
+Formation et diplômes & /3 & Niveau et spécialité des diplômes versus prérequis \\
+\hline
+Compétences techniques & /4 & Taux de couverture des compétences requises par l'offre \\
+\hline
+Langues & /2 & Maîtrise des langues requises pour le poste \\
+\hline
+Atouts supplémentaires & /1 & Certifications, projets personnels, valeur ajoutée distincte \\
+\hline
+\rowcolor{green!10}
+\textbf{Note globale} & \textbf{/20} & Somme des critères --- base de tri et de recommandation \\
+\hline
+\end{tabular}
+\caption{Barème d'évaluation IA --- Matching CV / Offre d'emploi}
+\label{tab:bareme-jobsession}
+\end{table}
+Le rapport généré contient également des sections \textbf{Points Forts},
+\textbf{Points Faibles} et une \textbf{Recommandation finale} (recommander ou non
+le candidat pour le poste, avec justification).
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=1\columnwidth]{detaillerapport1}}
+    \caption{Rapport de matching --- Évaluation détaillée par critère (note globale /20)}
+    \label{fig:rapport1}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=1\columnwidth]{detaillerapport2}}
+    \caption{Rapport de matching --- Points forts, points faibles et recommandation IA}
+    \label{fig:rapport2}
+\end{figure}
+\subsection{Panneau d'administration}
+L'interface d'administration (figure~\ref{fig:adminpanel}) offre une vue centralisée
+sur toutes les entités du système : Agents, Comptes, CVs, Départements, Employés,
+Pays et Régions. Elle est accessible uniquement aux utilisateurs disposant du rôle
+administrateur.
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=1\columnwidth]{adminpanelviewcv}}
+    \caption{Panneau d'administration --- Vue liste des CVs}
+    \label{fig:adminpanel}
+\end{figure}
+\subsection{Interface de création de compte}
+L'interface de création de compte (figure~\ref{fig:createcompte}) permet à
+l'administrateur d'ajouter de nouveaux utilisateurs au système en définissant
+leur rôle (Agent RH ou Employé) et en activant immédiatement leur accès.
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=1\columnwidth]{createcompteinterface}}
+    \caption{Interface de création de compte}
+    \label{fig:createcompte}
+\end{figure}
+\subsection{Configuration du proxy}
+Le fichier \texttt{setupProxy.js} configure le proxy de développement pour router
+les requêtes vers les services appropriés :
+\begin{itemize}
+    \item \texttt{/api/*} $\rightarrow$ Spring Boot (\texttt{localhost:8083})
+    \item \texttt{/webhook/*} $\rightarrow$ n8n (\texttt{localhost:80})
+    \item \texttt{/sse}, \texttt{/mcp/*} $\rightarrow$ Serveur MCP Spring Boot
+    (\texttt{localhost:8083})
+\end{itemize}
+Un timeout de 300 secondes est configuré pour les appels IA nécessitant un temps
+de traitement plus long, accompagné d'une gestion des erreurs réseau (codes 502, 504).
+%==============================================================================%
+\section{Réalisation de la couche services (Backend Spring Boot et Oracle)}
+%==============================================================================%
+\subsection{Architecture du backend}
+Le backend est développé avec \textbf{Spring Boot 3.2.5} et utilise le modèle réactif
+\textbf{WebFlux} pour les appels non-bloquants vers n8n. L'application est déployée
+sur le port \textbf{8083}.
+L'architecture suit le pattern \textbf{MVC en couches} :
+\begin{itemize}
+    \item \textbf{Controllers :} exposition des endpoints REST (13 contrôleurs)
+    \item \textbf{Services :} logique métier et orchestration
+    \item \textbf{Repositories :} accès aux données via Spring Data JPA
+    \item \textbf{Entities :} modèle de données JPA (7 entités)
+    \item \textbf{Tools (MCP) :} outils exposés à l'agent IA via le protocole MCP
+    \item \textbf{DTOs / Mappers :} transfert et transformation des données
+\end{itemize}
+\subsection{Connexion à la base de données Oracle}
+Le backend se connecte à une base de données \textbf{Oracle Database XE} via le driver
+JDBC \textbf{ojdbc11}. La configuration dans \texttt{application.properties} définit :
+\begin{itemize}
+    \item \textbf{URL JDBC :} \texttt{jdbc:oracle:thin:@localhost:1521/XEPDB1}
+    \item \textbf{Dialecte Hibernate :} \texttt{org.hibernate.dialect.OracleDialect}
+    \item \textbf{DDL Auto :} \texttt{update} (création et mise à jour automatique des tables)
+\end{itemize}
+\subsection{Modèle de données --- Entités JPA}
+Le système gère sept entités persistées dans Oracle Database.
+Le tableau~\ref{tab:entites} en présente la synthèse.
+\begin{longtable}[c]{
+    |p{.22\textwidth}
+    |p{.22\textwidth}
+    |p{.46\textwidth}|
+}
+    \caption{Entités JPA mappées sur Oracle Database}
+    \label{tab:entites}\\
+    \hline
+    \textbf{Entité Java} & \textbf{Table Oracle} & \textbf{Attributs principaux} \\
+    \hline
+    \texttt{Cv} & \texttt{data\_cv} & id, fullName, email, phone, location,
+    experiencesJson, educationJson, skillsJson, languagesJson \\
+    \hline
+    \texttt{JobOffer} & \texttt{JOB\_OFFERS} & id, title, department, location,
+    contractType, experience, salary, skills, description, status \\
+    \hline
+    \texttt{Agent} & \texttt{AGENTS} & id, firstName, lastName, jobTitle, site,
+    email, phone, status \\
+    \hline
+    \texttt{Compte} & \texttt{COMPTE} & id, username, password, email, role, actif \\
+    \hline
+    \texttt{Employee} & \texttt{EMPLOYEES} & id, firstName, lastName, email, department \\
+    \hline
+    \texttt{Department} & \texttt{DEPARTMENTS} & id, name, description \\
+    \hline
+    \texttt{Country} & \texttt{COUNTRIES} & id, name, code \\
+    \hline
+\end{longtable}
+L'entité \texttt{Cv} adopte une stratégie hybride de persistance : les données
+structurées complexes (expériences, formations, compétences, langues) sont stockées
+sous forme de \textbf{chaînes JSON} dans des colonnes \texttt{VARCHAR2(4000)} Oracle.
+Cette approche conserve la richesse sémantique du document original sans alourdir
+le schéma relationnel.
+\subsection{API REST --- Endpoints}
+Le backend expose une API RESTful complète.
+Le tableau~\ref{tab:endpoints} présente les principaux endpoints.
+\begin{longtable}[c]{
+    |p{.12\textwidth}
+    |p{.35\textwidth}
+    |p{.43\textwidth}|
+}
+    \caption{Principaux endpoints REST du backend}
+    \label{tab:endpoints}\\
+    \hline
+    \textbf{Méthode} & \textbf{Endpoint} & \textbf{Description} \\
+    \hline
+    POST & \texttt{/api/auth/login} & Authentification, retourne un token JWT \\
+    \hline
+    POST & \texttt{/api/comptes} & Création d'un nouveau compte utilisateur \\
+    \hline
+    GET & \texttt{/api/comptes} & Liste de tous les comptes \\
+    \hline
+    POST & \texttt{/api/cvs} & Sauvegarde d'un CV structuré \\
+    \hline
+    GET & \texttt{/api/cvs} & Liste de tous les CVs \\
+    \hline
+    PUT & \texttt{/api/cvs/\{id\}} & Mise à jour d'un CV \\
+    \hline
+    DELETE & \texttt{/api/cvs/\{id\}} & Suppression d'un CV \\
+    \hline
+    GET & \texttt{/api/job-offers} & Liste des offres d'emploi \\
+    \hline
+    POST & \texttt{/api/job-offers} & Création d'une offre d'emploi \\
+    \hline
+    PUT & \texttt{/api/job-offers/\{id\}} & Mise à jour d'une offre \\
+    \hline
+    DELETE & \texttt{/api/job-offers/\{id\}} & Suppression d'une offre \\
+    \hline
+    POST & \texttt{/api/chat} & Envoi d'un message à l'agent IA via n8n \\
+    \hline
+    GET & \texttt{/api/employees} & Liste des employés \\
+    \hline
+    GET & \texttt{/api/departments} & Liste des départements \\
+    \hline
+    GET & \texttt{/sse} & Endpoint Server-Sent Events pour MCP \\
+    \hline
+    POST & \texttt{/mcp/messages} & Endpoint de messages MCP \\
+    \hline
+\end{longtable}
+\subsection{Sécurité --- Authentification JWT}
+Le backend implémente une authentification \textbf{stateless} basée sur les tokens
+\textbf{JWT} (JSON Web Tokens). Le flux d'authentification est le suivant :
+\begin{enumerate}
+    \item L'utilisateur envoie \texttt{POST /api/auth/login} avec ses identifiants.
+    \item Le \texttt{AuthController} vérifie les identifiants en base Oracle.
+    \item En cas de succès, \texttt{JwtUtil} crée un token signé avec l'algorithme
+    \textbf{HMAC-SHA512} et une expiration de 24 heures.
+    \item Le token est retourné au client et stocké dans le \texttt{localStorage}.
+    \item Chaque requête protégée inclut le header :
+    \texttt{Authorization: Bearer \{token\}}.
+\end{enumerate}
+La configuration Spring Security applique les règles suivantes :
+\begin{itemize}
+    \item Routes publiques : \texttt{/api/auth/**}, \texttt{/api/health}
+    \item Toutes les autres routes : \textbf{authentification requise}
+    \item Sessions : mode \textbf{STATELESS} (pas de session serveur)
+    \item CSRF : désactivé (API REST stateless)
+\end{itemize}
+\subsection{Intégration du protocole MCP}
+L'une des spécificités majeures du backend est l'implémentation d'un \textbf{serveur MCP}
+via la bibliothèque \textbf{Spring AI MCP Server}. Ce protocole permet à l'agent IA
+hébergé dans n8n d'invoquer directement les fonctions Java du backend comme des outils
+natifs.
+\subsubsection{Outils MCP exposés}
+La classe \texttt{McpConfig} enregistre les outils suivants :
+\begin{itemize}
+    \item \textbf{CvTools :} \texttt{create\_cv}, \texttt{get\_cv}, \texttt{list\_cvs},
+    \texttt{search\_cvs\_by\_name}, \texttt{search\_cvs\_by\_skills},
+    \texttt{get\_full\_cv\_details}
+    \item \textbf{EmployeeTools :} \texttt{list\_employees}, \texttt{get\_employee}
+    \item \textbf{DepartmentTools :} \texttt{list\_departments}, \texttt{get\_department},
+    \texttt{count\_departments}
+    \item \textbf{CountryTools :} \texttt{list\_countries}, \texttt{get\_country}
+    \item \textbf{RegionsTools :} \texttt{list\_regions}, \texttt{get\_region}
+\end{itemize}
+Chaque méthode annotée \texttt{@Tool} devient automatiquement invocable par l'agent IA.
+Spring AI sérialise les arguments, invoque la méthode Java et retourne le résultat
+structuré au modèle de langage.
+Le serveur MCP est exposé via deux endpoints :
+\begin{itemize}
+    \item \texttt{/sse} : connexion SSE pour l'initialisation et la découverte d'outils
+    \item \texttt{/mcp/messages} : endpoint de messages pour les appels d'outils
+\end{itemize}
+\subsection{Communication avec n8n via WebFlux}
+Le backend utilise le \textbf{WebClient} réactif de Spring WebFlux pour communiquer
+de manière non-bloquante avec n8n :
+\begin{itemize}
+    \item \texttt{ChatService} : envoie les messages de chat au webhook n8n et retourne
+    un \texttt{Mono<String>} réactif.
+    \item \texttt{N8nWebhookService} : transfère les fichiers PDF au webhook n8n via
+    une requête \texttt{multipart/form-data}.
+\end{itemize}
+%==============================================================================%
+\section{Réalisation de la couche orchestration (Workflows n8n)}
+%==============================================================================%
+\subsection{Déploiement conteneurisé}
+L'orchestration des flux IA est déployée via un conteneur Docker hébergeant la
+plateforme n8n. L'utilisation de Docker permet de séparer la logique d'appel aux
+modèles d'IA du reste de l'application. Le conteneur expose des points d'entrée
+(webhooks) consommés par le frontend et le backend. La logique interne est modélisée
+sous forme de workflows nodaux (fichiers JSON), ce qui facilite la maintenance et
+la modification des prompts ou des modèles IA sans nécessiter de redéploiement
+de l'application principale.
+\subsection{Vue d'ensemble des workflows}
+Le projet repose sur \textbf{trois workflows n8n distincts}, chacun dédié à un cas
+d'usage métier précis :
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\footnotesize
+\begin{tabular}{|p{0.5cm}|p{4.2cm}|p{4.2cm}|p{4cm}|}
+\hline
+\rowcolor{blue!15}
+\textbf{\#} & \textbf{Workflow} & \textbf{Webhook déclencheur} & \textbf{Rôle} \\
+\hline
+1 & Chat IA Agent & \texttt{POST /webhook/\{uuid\}} & Assistant RH conversationnel avec accès MCP \\
+\hline
+2 & Extraction CV via OCR & \texttt{POST /webhook/hr-agent} & Analyse et structuration d'un CV PDF \\
+\hline
+3 & Matching CV / Offre & \texttt{POST /webhook/cv-job-matching} & Évaluation et scoring IA d'un candidat \\
+\hline
+\end{tabular}
+\caption{Récapitulatif des trois workflows n8n}
+\label{tab:workflows}
+\end{table}
+%--- Workflow 1 ---%
+\subsection{Workflow 1 : Assistant RH conversationnel}
+\subsubsection{Vue d'ensemble}
+Ce workflow implémente un \textbf{agent IA conversationnel} spécialisé en Ressources
+Humaines. Il est déclenché par chaque message envoyé depuis l'interface de chat du
+frontend, via le backend Spring Boot qui route les messages vers le webhook n8n.
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=0.95\columnwidth]{workflow_chat}}
+    \caption{Workflow 1 --- Assistant RH conversationnel dans n8n}
+    \label{fig:workflowchat}
+\end{figure}
+\subsubsection{Description des nœuds}
+Le workflow est composé de \textbf{7 nœuds } enchaînés séquentiellement :
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\footnotesize
+\begin{tabular}{|p{0.4cm}|p{3.2cm}|p{2.5cm}|p{6.5cm}|}
+\hline
+\rowcolor{blue!15}
+\textbf{\#} & \textbf{Nœuds} & \textbf{Type} & \textbf{Rôle} \\
+\hline
+1 & Chat Webhook & Webhook (POST) & Point d'entrée HTTP --- reçoit le JSON
+\texttt{\{message: "..."\}} \\
+\hline
+2 & Prepare Chat Message & Code (JS) & Extrait et nettoie le champ \texttt{message} \\
+\hline
+3 & AI Agent Chat & Agent LangChain & Nœuds central --- orchestre le LLM et les outils MCP \\
+\hline
+4 & Mistral Chat Model & LM Mistral Cloud & Fournit le modèle
+\texttt{mistral-large-latest} \\
+\hline
+5 & MCP Client Chat & MCP Client Tool & Connexion SSE au serveur MCP Spring Boot \\
+\hline
+6 & Format Chat Response & Code (JS) & Normalise la réponse de l'agent \\
+\hline
+7 & Respond Chat & Respond to Webhook & Retourne la réponse HTTP au backend \\
+\hline
+\end{tabular}
+\caption{Nœuds du Workflow 1 --- Assistant RH conversationnel}
+\label{tab:nœuds-chat}
+\end{table}
+\subsubsection{Comportement de l'agent IA}
+L'agent est configuré avec un \textbf{prompt système} définissant son identité et
+ses règles de comportement :
+\begin{itemize}
+    \item \textbf{Identité :} agent spécialisé RH, connecté au serveur MCP pour
+    accéder aux données internes (employés, CVs, départements, etc.)
+    \item \textbf{Décision intelligente :} l'agent détermine lui-même si la question
+    nécessite un appel MCP (données dynamiques) ou peut être traitée directement
+    (politiques RH générales)
+    \item \textbf{Efficacité :} limité à 3 appels d'outils maximum par requête
+    \item \textbf{Sécurité :} vérification d'identité avant toute divulgation de
+    données sensibles
+    \item \textbf{Format :} réponses courtes, claires et professionnelles
+\end{itemize}
+Le nœud \textbf{MCP Client Chat} établit une connexion SSE vers le serveur MCP
+Spring Boot, permettant à l'agent d'invoquer dynamiquement l'ensemble des outils
+exposés (\texttt{list\_cvs}, \texttt{search\_cvs\_by\_skills},
+\texttt{list\_employees}, etc.).
+%--- Workflow 2 ---%
+\subsection{Workflow 2 : Extraction et structuration de CV via OCR}
+\subsubsection{Vue d'ensemble}
+Ce workflow implémente un \textbf{pipeline complet d'ingestion de CV}. Il est déclenché
+par l'upload d'un fichier PDF depuis le frontend et transforme un document brut en une
+fiche candidat structurée persistée en base de données Oracle.
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=0.95\columnwidth]{workflow_extractdatacv}}
+    \caption{Workflow 2 --- Extraction et structuration de CV via Mistral OCR}
+    \label{fig:workflowocr}
+\end{figure}
+\subsubsection{Architecture du pipeline}
+Le workflow est composé de \textbf{15 nœuds} organisés en un pipeline linéaire avec
+une bifurcation conditionnelle :
+\setlength{\tabcolsep}{3pt}
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.4}
+\scriptsize
+\begin{tabular}{|p{0.3cm}|p{3.0cm}|p{2.2cm}|p{5.8cm}|}
+\hline
+\rowcolor{blue!15}
+\textbf{\#} & \textbf{Nœuds} & \textbf{Type} & \textbf{Rôle} \\
+\hline
+1 & PDF Webhook & Webhook (POST) & Reçoit le fichier PDF en \texttt{multipart/form-data} \\
+\hline
+2 & Upload PDF to Mistral & HTTP Request & Upload vers l'API Mistral Files --- retourne
+un \texttt{file\_id} \\
+\hline
+3 & Get Signed URL & HTTP Request & Demande une URL signée temporaire (24h) \\
+\hline
+4 & Run OCR & HTTP Request & Appelle \texttt{mistral-ocr-latest} --- extrait le texte
+et les tableaux \\
+\hline
+5 & Extract OCR JSON & Extract From File & Convertit la réponse binaire en JSON \\
+\hline
+6 & Build OCR Text & Code (JS) & Concatène les pages Markdown en texte brut unifié \\
+\hline
+7 & Document Classifier & Agent LangChain & Détermine si le document est un CV ou non \\
+\hline
+8 & Mistral Classifier & LM Mistral Cloud & Fournit \texttt{mistral-large-latest}
+au classificateur \\
+\hline
+9 & Parse Classification & Code (JS) & Parse la réponse JSON du classificateur \\
+\hline
+10 & Is it a CV? & Switch & Bifurcation : CV $\rightarrow$ extraction, non-CV
+$\rightarrow$ rejet \\
+\hline
+11 & Prepare Mistral Payload & Code (JS) & Construit le payload avec schéma JSON imposé \\
+\hline
+12 & Extract CV via Mistral & HTTP Request & Appelle \texttt{mistral-large-latest}
+pour l'extraction \\
+\hline
+13 & Parse CV JSON & Code (JS) & Parse et nettoie la réponse JSON \\
+\hline
+14 & Save CV to DB & HTTP Request & Persiste le CV en base Oracle via Spring Boot \\
+\hline
+15 & Build CV Response & Code (JS) & Formate la fiche candidat pour le frontend \\
+\hline
+\end{tabular}
+\caption{nœuds du Workflow 2 --- Extraction CV via OCR}
+\label{tab:nœuds-ocr}
+\end{table}
+\subsubsection{Classification intelligente du document}
+Avant toute extraction, le nœud \textbf{Document Classifier} soumet le texte OCR
+brut à Mistral avec un prompt de classification strict. Si le document n'est pas
+identifié comme un CV (\texttt{is\_cv = false}), il est immédiatement rejeté
+avec un message d'erreur explicite. Dans le cas contraire, l'extraction complète
+est déclenchée.
+\subsubsection{Extraction structurée par schéma JSON}
+Le nœud \textbf{Prepare Mistral Payload} construit un appel API Mistral avec un
+\textbf{schéma JSON contraint} que le modèle doit respecter :
+\begin{verbatim}
+{
+  "prenom": null, "nom": null, "email": null, "telephone": null,
+  "formations": [{"diplome": null, "etablissement": null, "annee": null}],
+  "experiences": [{"poste": null, "entreprise": null,
+                   "date_debut": null, "date_fin": null}],
+  "competences": [], "langues": [{"langue": null, "niveau": null}]
+}
+\end{verbatim}
+Cette contrainte garantit que la réponse de Mistral est toujours parsable et
+directement mappable sur l'entité \texttt{Cv} JPA du backend.
+\subsubsection{Persistance et réponse finale}
+Une fois le JSON extrait et validé, le nœud  \textbf{Save CV to DB} persiste le CV
+dans Oracle Database via l'API Spring Boot. Le nœud \textbf{Build CV Response} formate
+ensuite une fiche candidat structurée affichée dans le tableau de bord du frontend.
+%--- Workflow 3 ---%
+\subsection{Workflow 3 : Matching intelligent CV / Offre d'emploi}
+\subsubsection{Vue d'ensemble}
+Ce workflow est dédié à l'\textbf{évaluation et au scoring IA} d'un candidat par
+rapport à une offre d'emploi. Il est déclenché par le webhook
+\texttt{/webhook/cv-job-matching}, appelé depuis deux points du frontend :
+\begin{itemize}
+    \item Depuis le tableau de bord : matching d'un CV nouvellement analysé
+    \item Depuis Job Session : matching d'une offre existante avec les CVs en base
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \frame{\includegraphics[width=0.95\columnwidth]{cv_matching_postPNG}}
+    \caption{Workflow 3 --- Matching et scoring IA d'un CV par rapport à une offre}
+    \label{fig:workflowmatching}
+\end{figure}
+\subsubsection{Description des nœuds }
+Le workflow est composé de \textbf{8 nœud} avec une bifurcation de gestion d'erreur :
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.5}
+\footnotesize
+\begin{tabular}{|p{0.4cm}|p{3.4cm}|p{2.5cm}|p{6.2cm}|}
+\hline
+\rowcolor{blue!15}
+\textbf{\#} & \textbf{nœuds} & \textbf{Type} & \textbf{Rôle} \\
+\hline
+1 & Job Match Webhook & Webhook (POST) & Reçoit le payload
+\texttt{\{jobOffer, cvAnalysis\}} \\
+\hline
+2 & Prepare Comparison Data & Code (JS) & Normalise les données CV en résumé
+textuel unifié \\
+\hline
+3 & Has Error? & IF & Vérifie la présence des données requises \\
+\hline
+4 & Respond Error & Respond to Webhook & Retourne une erreur HTTP si données
+insuffisantes \\
+\hline
+5 & AI CV Evaluator & Agent LangChain & nœud central d'évaluation selon le barème \\
+\hline
+6 & Mistral Evaluator & LM Mistral Cloud & Fournit \texttt{mistral-large-latest} \\
+\hline
+7 & Format Score Response & Code (JS) & Extrait et normalise la réponse \\
+\hline
+8 & Respond Result & Respond to Webhook & Retourne le rapport d'évaluation complet \\
+\hline
+\end{tabular}
+\caption{Nœuds du Workflow 3 --- Matching CV / Offre}
+\label{tab:nœuds-matching}
+\end{table}
+\subsubsection{Normalisation et évaluation}
+Le nœud \textbf{Prepare Comparison Data} gère deux cas d'entrée : un CV structuré
+(objet JSON) est reconstruit en résumé textuel lisible, tandis qu'un texte brut est
+utilisé directement. Si aucune donnée exploitable n'est trouvée, le workflow
+court-circuite vers une réponse d'erreur immédiate.
+Le nœud \textbf{AI CV Evaluator} soumet le résumé du CV et l'offre d'emploi à
+Mistral avec un prompt d'évaluation structuré. Le modèle retourne un rapport
+formaté sur 20 points selon le barème détaillé dans le tableau~\ref{tab:bareme-jobsession},
+accompagné de sections \textbf{Points Forts}, \textbf{Points Faibles} et d'une
+\textbf{Recommandation finale}.
+%==============================================================================%
+\section{Récapitulatif des fonctionnalités réalisées}
+%==============================================================================%
+\begin{longtable}[c]{
+    |p{.14\textwidth}
+    |p{.40\textwidth}
+    |p{.36\textwidth}|
+}
+    \caption{Récapitulatif des fonctionnalités réalisées par couche}
+    \label{tab:recap}\\
+    \hline
+    \rowcolor{blue!15}
+    \textbf{Couche} & \textbf{Fonctionnalité} & \textbf{Composant} \\
+    \hline
+    Frontend & Authentification JWT & \texttt{Login.jsx} \\
+    \hline
+    Frontend & Dashboard IA (chat + analyse PDF) & \texttt{Dashboard.jsx} \\
+    \hline
+    Frontend & Gestion CRUD des offres & \texttt{JobSession.jsx} \\
+    \hline
+    Frontend & Panneau d'administration & \texttt{AdminDashboard.jsx} \\
+    \hline
+    Frontend & Création de compte & \texttt{CreateCompte.jsx} \\
+    \hline
+    Backend & API REST (18 endpoints) & Controllers \\
+    \hline
+    Backend & Connexion Oracle JDBC & \texttt{application.properties} \\
+    \hline
+    Backend & ORM JPA / Hibernate & 7 entités \\
+    \hline
+    Backend & Sécurité JWT stateless & \texttt{JwtUtil} \\
+    \hline
+    Backend & Serveur MCP (Spring AI) & \texttt{McpConfig} + Tools \\
+    \hline
+    Backend & Communication réactive n8n & \texttt{WebClient} \\
+    \hline
+    n8n & Assistant RH conversationnel & Workflow 1 \\
+    \hline
+    n8n & Extraction CV PDF via OCR & Workflow 2 \\
+    \hline
+    n8n & Classification intelligente & Workflow 2 --- nœud Switch \\
+    \hline
+    n8n & Sauvegarde CV structuré en Oracle & Workflow 2 --- nœud Save \\
+    \hline
+    n8n & Matching et scoring CV/Offre (/20) & Workflow 3 \\
+    \hline
+    n8n & Rapport détaillé candidat & Workflow 3 --- nœud Evaluator \\
+    \hline
+\end{longtable}
+%==============================================================================%
+\section*{Conclusion}
+%==============================================================================%
+Ce chapitre a présenté la réalisation concrète du système de gestion RH intelligent
+à travers ses trois couches constitutives. Le \textbf{frontend React} offre une
+interface intuitive et réactive adaptée aux différents profils utilisateurs.
+Le \textbf{backend Spring Boot} garantit la robustesse des services REST, la sécurité
+par JWT et l'accès structuré aux données Oracle, tout en exposant les outils métier
+à l'agent IA via le protocole MCP. Enfin, les \textbf{trois workflows n8n} assurent
+chacun un rôle distinct et complémentaire : l'assistant RH conversationnel connecté
+en temps réel aux données via MCP, l'extraction automatique de CV grâce à Mistral OCR
+avec classification intelligente, et l'évaluation objective des candidats par rapport
+aux offres avec un scoring détaillé sur 20 points.
+L'intégration cohérente de ces trois couches démontre la faisabilité et la valeur
+ajoutée d'un système RH augmenté par l'intelligence artificielle.

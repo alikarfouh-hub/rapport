@@ -1,0 +1,18 @@
+# Git Ignore file for LaTeX and temporary files
+
+# LaTeX build/compilation artifacts
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*~
+
+# Temporary request files
+user_request_full.txt
